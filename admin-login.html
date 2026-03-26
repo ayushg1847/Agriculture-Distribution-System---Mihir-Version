@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-role="admin">
+    <div class="page-shell">
+      <section class="section">
+        <div class="grid grid--two">
+          <div class="hero__copy">
+            <p class="eyebrow">Admin Portal</p>
+            <h1>Login to review approvals, monitor users, and inspect audit history.</h1>
+            <p class="hero__text">This portal is reserved for operational oversight and moderation workflows.</p>
+            <p class="item__meta">Demo: admin@example.com / admin123</p>
+          </div>
+          <form class="card form-card" id="loginForm">
+            <div class="card__head"><h3>Admin Login</h3><p>Only admin accounts can enter through this page.</p></div>
+            <label><span>Email</span><input name="email" type="email" required /></label>
+            <label><span>Password</span><input name="password" type="password" required /></label>
+            <button class="button button--primary" type="submit">Login as Admin</button>
+            <p id="message" class="item__meta"></p>
+            <a class="button button--ghost" href="/">Back to platform</a>
+          </form>
+        </div>
+      </section>
+    </div>
+    <script src="/role-login.js"></script>
+  </body>
+</html>

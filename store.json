@@ -1,0 +1,153 @@
+{
+  "farmers": [
+    {
+      "id": "farmer_sunita-patil_seed01",
+      "name": "Sunita Patil",
+      "cropType": "Grapes",
+      "quantity": 1200,
+      "expectedPrice": 62,
+      "location": "Nashik, Maharashtra",
+      "quality": "Premium export grade",
+      "harvestSchedule": "April 2026",
+      "language": "Marathi",
+      "createdAt": "2026-03-18T10:00:00.000Z"
+    },
+    {
+      "id": "farmer_ramesh-jadhav_seed02",
+      "name": "Ramesh Jadhav",
+      "cropType": "Onion",
+      "quantity": 5000,
+      "expectedPrice": 19,
+      "location": "Lasalgaon, Maharashtra",
+      "quality": "A-grade sorted",
+      "harvestSchedule": "Immediate dispatch",
+      "language": "Hindi",
+      "createdAt": "2026-03-18T10:05:00.000Z"
+    }
+  ],
+  "exporters": [
+    {
+      "id": "exporter_globalfresh_seed01",
+      "companyName": "GlobalFresh Exports",
+      "productType": "Grapes",
+      "quantityNeeded": 1000,
+      "budgetPrice": 70,
+      "targetMarket": "Netherlands",
+      "qualityRequirement": "Premium",
+      "deliveryWindow": "April first week",
+      "language": "English",
+      "createdAt": "2026-03-18T10:10:00.000Z"
+    },
+    {
+      "id": "exporter_gulfagro_seed02",
+      "companyName": "GulfAgro Trade",
+      "productType": "Onion",
+      "quantityNeeded": 4500,
+      "budgetPrice": 24,
+      "targetMarket": "UAE",
+      "qualityRequirement": "A-grade",
+      "deliveryWindow": "Within 10 days",
+      "language": "Arabic",
+      "createdAt": "2026-03-18T10:15:00.000Z"
+    }
+  ],
+  "matches": [
+    {
+      "id": "match_farmer-ramesh-jadhav-seed02-exporter-gulfagro-seed02_w8p8u7",
+      "farmerId": "farmer_ramesh-jadhav_seed02",
+      "exporterId": "exporter_gulfagro_seed02",
+      "farmerName": "Ramesh Jadhav",
+      "exporterName": "GulfAgro Trade",
+      "cropType": "Onion",
+      "score": 98,
+      "reasons": [
+        "Exact crop match",
+        "Strong quantity alignment",
+        "Price expectations align",
+        "Quality profile is compatible",
+        "Timeline information is available",
+        "Trade lane can be planned"
+      ],
+      "recommendationBand": "Excellent",
+      "recommendation": {
+        "cropType": "Onion",
+        "suggestedPrice": 24,
+        "priceFloor": 19,
+        "demandLevel": "High",
+        "trend": "Volatile",
+        "topMarkets": [
+          "Sri Lanka",
+          "Malaysia",
+          "UAE"
+        ],
+        "shipmentAdvice": "Split shipments and confirm pricing before dispatch.",
+        "regulationNote": "Prioritize quality grading, invoice accuracy, and phytosanitary review."
+      },
+      "createdAt": "2026-03-18T15:30:34.512Z"
+    },
+    {
+      "id": "match_farmer-sunita-patil-seed01-exporter-globalfresh-seed01_3ixuyz",
+      "farmerId": "farmer_sunita-patil_seed01",
+      "exporterId": "exporter_globalfresh_seed01",
+      "farmerName": "Sunita Patil",
+      "exporterName": "GlobalFresh Exports",
+      "cropType": "Grapes",
+      "score": 97,
+      "reasons": [
+        "Exact crop match",
+        "Strong quantity alignment",
+        "Price expectations align",
+        "Quality profile is compatible",
+        "Timeline information is available",
+        "Trade lane can be planned"
+      ],
+      "recommendationBand": "Excellent",
+      "recommendation": {
+        "cropType": "Grapes",
+        "suggestedPrice": 68,
+        "priceFloor": 62,
+        "demandLevel": "Premium",
+        "trend": "Rising",
+        "topMarkets": [
+          "Netherlands",
+          "Germany",
+          "UK"
+        ],
+        "shipmentAdvice": "Ship within the next 2-3 weeks to capitalize on upward pricing.",
+        "regulationNote": "Ensure packaging standardization and destination-specific customs declarations."
+      },
+      "createdAt": "2026-03-18T15:30:34.511Z"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "contract_match-farmer-ramesh-jadhav-seed02-exporter-gulfagro-seed02-w8p8u7_oxmoew",
+      "matchId": "match_farmer-ramesh-jadhav-seed02-exporter-gulfagro-seed02_w8p8u7",
+      "farmerId": "farmer_ramesh-jadhav_seed02",
+      "exporterId": "exporter_gulfagro_seed02",
+      "title": "Onion Export Trade Agreement",
+      "createdAt": "2026-03-18T15:30:34.621Z",
+      "summary": {
+        "quantity": 4500,
+        "unitPrice": 24,
+        "totalValue": 108000,
+        "targetMarket": "UAE",
+        "deliveryWindow": "Within 10 days"
+      },
+      "body": "Export Trade Agreement\n\nFarmer: Ramesh Jadhav\nLocation: Lasalgaon, Maharashtra\nExporter: GulfAgro Trade\nDestination Market: UAE\n\nProduct: Onion\nAgreed Quantity: 4500 units\nUnit Price: INR 24 per unit\nEstimated Contract Value: INR 108000\nQuality Requirement: A-grade\nHarvest / Delivery Window: Immediate dispatch / Within 10 days\n\nCompliance Notes: Prioritize quality grading, invoice accuracy, and phytosanitary review.\nShipment Advice: Split shipments and confirm pricing before dispatch.\nKey Match Rationale: Exact crop match, Strong quantity alignment, Price expectations align, Quality profile is compatible, Timeline information is available, Trade lane can be planned\n\nSpecial Terms: Inspection before shipment.\n\nThis draft was generated automatically by the Agriculture Distribution Network for review and negotiation."
+    }
+  ],
+  "chatHistory": [
+    {
+      "id": "chat_what-is-the-best-current-market-opportunity_s85fz8",
+      "audience": "general",
+      "language": "English",
+      "message": "What is the best current market opportunity?",
+      "reply": "The strongest current opportunity is Onion between Ramesh Jadhav and GulfAgro Trade. Suggested price: INR 24 per unit, demand: High, trend: Volatile.",
+      "createdAt": "2026-03-18T15:30:34.549Z"
+    }
+  ],
+  "meta": {
+    "lastUpdated": "2026-03-18T15:30:34.621Z"
+  }
+}

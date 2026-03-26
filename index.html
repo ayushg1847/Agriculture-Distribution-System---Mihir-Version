@@ -1,0 +1,3858 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanSetu – Farmer Trade Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Noto+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  KisanSetu — Fully Integrated Single-Page App        ║
+  ║  Replaces: index.html, farmer-login.html,            ║
+  ║            exporter-login.html, admin-login.html,    ║
+  ║            dashboard.html                            ║
+  ║                                                      ║
+  ║  API ROUTES EXPECTED FROM app.js:                    ║
+  ║  POST   /register                                    ║
+  ║  POST   /login                                       ║
+  ║  POST   /logout                                      ║
+  ║  GET    /session                                     ║
+  ║  GET    /farmer-listings                             ║
+  ║  POST   /farmer-listings                             ║
+  ║  GET    /exporter-requirements                       ║
+  ║  POST   /exporter-requirements                       ║
+  ║  GET    /matches                                     ║
+  ║  GET    /contracts                                   ║
+  ║  POST   /contracts                                   ║
+  ║  POST   /chat                                        ║
+  ║  GET    /notifications                               ║
+  ║  POST   /profile                                     ║
+  ║  GET    /admin/users                                 ║
+  ║  GET    /admin/farmer-listings                       ║
+  ║  POST   /admin/farmer-listings/:id/approve           ║
+  ║  POST   /admin/farmer-listings/:id/reject            ║
+  ║  GET    /admin/exporter-requirements                 ║
+  ║  POST   /admin/exporter-requirements/:id/approve     ║
+  ║  GET    /admin/audit                                 ║
+  ║                                                      ║
+  ║  If your routes differ, update API_ROUTES below.     ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+
+  <style>
+    /* ═══════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════ */
+    :root {
+      --green-deep: #1B4332;
+      --green-mid: #2D6A4F;
+      --green-leaf: #40916C;
+      --green-soft: #74C69D;
+      --green-pale: #D8F3DC;
+      --amber: #F4A261;
+      --amber-deep: #E76F51;
+      --sun: #FFB703;
+      --cream: #F9F5F0;
+      --cream-dark: #EDE8E0;
+      --earth: #7C5C3A;
+      --soil: #A07850;
+      --white: #FFFFFF;
+      --text-dark: #12261A;
+      --text-mid: #3A5A45;
+      --text-light: #7A9A82;
+      --error: #D32F2F;
+      --error-bg: #FFEBEE;
+      --shadow-sm: 0 2px 8px rgba(27, 67, 50, .10);
+      --shadow-md: 0 6px 24px rgba(27, 67, 50, .14);
+      --shadow-lg: 0 16px 48px rgba(27, 67, 50, .18);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-xl: 40px;
+      font-size: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--cream);
+      color: var(--text-dark);
+      font-family: 'Noto Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* ── SCREEN SYSTEM ─────────────────────── */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ── TYPOGRAPHY ────────────────────────── */
+    .display {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Fraunces', serif;
+    }
+
+    h2 {
+      font-weight: 700;
+    }
+
+    h3 {
+      font-weight: 600;
+    }
+
+    /* ── LANGUAGE BADGE ────────────────────── */
+    .lang-badge {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      background: var(--white);
+      border: 2px solid var(--green-mid);
+      color: var(--green-mid);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all .2s;
+    }
+
+    .lang-badge:hover {
+      background: var(--green-mid);
+      color: #fff;
+    }
+
+    /* ── BACK BTN ──────────────────────────── */
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-mid);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 4px;
+      margin-bottom: 4px;
+    }
+
+    .back-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ── TOAST ─────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-dark);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* ── ERROR BOX ─────────────────────────── */
+    .error-box {
+      background: var(--error-bg);
+      border: 2px solid var(--error);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--error);
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    /* ── LOADING SPINNER ───────────────────── */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(27, 67, 50, .5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .loading-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 32px 40px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .loading-card p {
+      color: var(--text-mid);
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* ── SKELETON LOADING ──────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--cream-dark) 25%, #e8e2da 50%, var(--cream-dark) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: -200% 0;
+      }
+    }
+
+    /* ─────────────────────────────────────────
+   SCREEN 1: WELCOME
+───────────────────────────────────────── */
+    #screen-welcome {
+      background: var(--green-deep);
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .welcome-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(64, 145, 108, .35) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 20%, rgba(244, 162, 97, .18) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 100% at 50% 110%, rgba(116, 198, 157, .2) 0%, transparent 55%);
+    }
+
+    .crop-pattern {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 180px;
+      overflow: hidden;
+      opacity: .18;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 60px 28px 40px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .logo-mark {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(135deg, var(--green-leaf), var(--green-soft));
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 32px rgba(64, 145, 108, .4);
+    }
+
+    .welcome-title {
+      font-size: 52px;
+      color: var(--white);
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .welcome-tagline {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      color: var(--green-soft);
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-hindi {
+      color: rgba(255, 255, 255, .55);
+      font-size: 14px;
+      margin-bottom: 48px;
+      letter-spacing: .02em;
+    }
+
+    .welcome-subtitle {
+      color: rgba(255, 255, 255, .75);
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+      max-width: 340px;
+    }
+
+    .welcome-cta {
+      width: 100%;
+      background: var(--amber);
+      color: var(--text-dark);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 20px 32px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(244, 162, 97, .45);
+      transition: all .2s;
+      font-family: 'Noto Sans', sans-serif;
+      margin-bottom: 16px;
+    }
+
+    .welcome-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(244, 162, 97, .55);
+    }
+
+    .welcome-sub-links {
+      display: flex;
+      gap: 20px;
+      color: rgba(255, 255, 255, .5);
+      font-size: 14px;
+    }
+
+    .welcome-sub-links button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--green-soft);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .trust-row {
+      display: flex;
+      gap: 24px;
+      margin-top: 44px;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      padding-top: 28px;
+      width: 100%;
+    }
+
+    .trust-item {
+      flex: 1;
+      text-align: center;
+    }
+
+    .trust-number {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 26px;
+      color: var(--amber);
+      display: block;
+    }
+
+    .trust-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .5);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* ─────────────────────────────────────────
+   SCREEN 2: ROLE SELECTION
+───────────────────────────────────────── */
+    #screen-roles {
+      background: var(--cream);
+      padding: 0;
+    }
+
+    .roles-header {
+      background: var(--green-deep);
+      padding: 48px 28px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .roles-header::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: -5%;
+      right: -5%;
+      height: 40px;
+      background: var(--cream);
+      border-radius: 40px 40px 0 0;
+    }
+
+    .roles-header h2 {
+      color: var(--white);
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .roles-header p {
+      color: var(--green-soft);
+      font-size: 15px;
+    }
+
+    .roles-body {
+      padding: 16px 24px 32px;
+      flex: 1;
+    }
+
+    .roles-intro {
+      font-size: 14px;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .role-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      box-shadow: var(--shadow-sm);
+      transition: all .25s cubic-bezier(.175, .885, .32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .role-card.farmer::before {
+      background: var(--green-leaf);
+    }
+
+    .role-card.exporter::before {
+      background: var(--amber);
+    }
+
+    .role-card.admin::before {
+      background: var(--earth);
+    }
+
+    .role-card:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    .role-card.farmer:hover {
+      border-color: var(--green-leaf);
+    }
+
+    .role-card.exporter:hover {
+      border-color: var(--amber);
+    }
+
+    .role-card.admin:hover {
+      border-color: var(--earth);
+    }
+
+    .role-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 34px;
+    }
+
+    .role-card.farmer .role-icon {
+      background: var(--green-pale);
+    }
+
+    .role-card.exporter .role-icon {
+      background: #FFF3E0;
+    }
+
+    .role-card.admin .role-icon {
+      background: #F5EFE6;
+    }
+
+    .role-info {
+      flex: 1;
+    }
+
+    .role-title {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Fraunces', serif;
+      margin-bottom: 2px;
+    }
+
+    .role-card.farmer .role-title {
+      color: var(--green-mid);
+    }
+
+    .role-card.exporter .role-title {
+      color: #C45E28;
+    }
+
+    .role-card.admin .role-title {
+      color: var(--earth);
+    }
+
+    .role-hindi {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 6px;
+    }
+
+    .role-desc {
+      font-size: 14px;
+      color: var(--text-mid);
+      line-height: 1.5;
+    }
+
+    .role-arrow {
+      width: 36px;
+      height: 36px;
+      background: var(--cream-dark);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────
+   LOGIN / REGISTER SHARED
+───────────────────────────────────────── */
+    .login-header {
+      background: linear-gradient(160deg, var(--green-deep) 0%, var(--green-mid) 100%);
+      padding: 48px 28px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: var(--cream);
+      border-radius: 40px 40px 0 0;
+    }
+
+    .exporter-header {
+      background: linear-gradient(160deg, #7C3A0A 0%, #C45E28 100%);
+    }
+
+    .admin-header {
+      background: linear-gradient(160deg, #3A2810 0%, var(--earth) 100%);
+    }
+
+    .login-icon-large {
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, .15);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+
+    .login-header h2 {
+      color: #fff;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .login-header p {
+      color: var(--green-soft);
+      font-size: 14px;
+    }
+
+    .exporter-header p,
+    .admin-header p {
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .login-body {
+      padding: 20px 24px 40px;
+      flex: 1;
+    }
+
+    .register-body {
+      padding: 20px 24px 100px;
+      flex: 1;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-light);
+      font-style: italic;
+      text-transform: none;
+      letter-spacing: 0;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--white);
+      border: 2.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      font-size: 17px;
+      font-family: 'Noto Sans', sans-serif;
+      color: var(--text-dark);
+      transition: border-color .2s;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--green-leaf);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-light);
+    }
+
+    .field-input.error {
+      border-color: var(--error);
+    }
+
+    .field-select {
+      width: 100%;
+      background: var(--white);
+      border: 2.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      font-size: 16px;
+      font-family: 'Noto Sans', sans-serif;
+      color: var(--text-dark);
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%237A9A82' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+
+    .field-select:focus {
+      border-color: var(--green-leaf);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--green-mid);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'Noto Sans', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(45, 106, 79, .35);
+      transition: all .2s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-deep);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: var(--text-light);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary.amber {
+      background: var(--amber-deep);
+      box-shadow: 0 6px 20px rgba(231, 111, 81, .35);
+    }
+
+    .btn-primary.amber:hover {
+      background: #C9502E;
+    }
+
+    .btn-primary.earth {
+      background: var(--earth);
+      box-shadow: 0 6px 20px rgba(124, 92, 58, .35);
+    }
+
+    .btn-primary.earth:hover {
+      background: #5C3D1E;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      color: var(--green-mid);
+      border: 2.5px solid var(--green-mid);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: 'Noto Sans', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--green-pale);
+    }
+
+    .btn-secondary.amber {
+      color: var(--amber-deep);
+      border-color: var(--amber-deep);
+    }
+
+    .btn-secondary.amber:hover {
+      background: #FFF3E0;
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--cream-dark);
+    }
+
+    .register-prompt {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .register-prompt button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--green-mid);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--cream-dark);
+      border-radius: 4px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green-leaf);
+      border-radius: 4px;
+      transition: width .4s ease;
+    }
+
+    .step-indicator {
+      font-size: 12px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 6px;
+    }
+
+    .gap {
+      height: 20px;
+    }
+
+    /* ─────────────────────────────────────────
+   FARMER DASHBOARD
+───────────────────────────────────────── */
+    #screen-dashboard {
+      background: var(--cream);
+      padding-bottom: 90px;
+    }
+
+    .dash-header {
+      background: linear-gradient(150deg, var(--green-deep) 0%, #204f35 100%);
+      padding: 48px 24px 28px;
+      position: relative;
+    }
+
+    .dash-greeting {
+      color: var(--green-soft);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .dash-name {
+      color: var(--white);
+      font-size: 26px;
+      margin-bottom: 16px;
+    }
+
+    .dash-location {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, .55);
+      font-size: 13px;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, .12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 50px;
+      padding: 8px 16px;
+      color: var(--white);
+      font-size: 14px;
+      margin-top: 16px;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 20px 16px;
+      background: var(--green-deep);
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .stat-chip-val {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 24px;
+      color: var(--amber);
+      display: block;
+    }
+
+    .stat-chip-lbl {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .5);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .dash-body {
+      padding: 20px 16px 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-light);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title-view {
+      font-size: 12px;
+      color: var(--green-leaf);
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .action-tile {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+      transition: all .2s;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--green-leaf);
+    }
+
+    .action-tile.wide {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-leaf));
+    }
+
+    .action-tile.wide .action-lbl {
+      color: #fff;
+      font-size: 17px;
+    }
+
+    .action-tile.wide .action-sub {
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .action-tile.wide .action-emoji {
+      font-size: 38px;
+    }
+
+    .action-emoji {
+      font-size: 32px;
+    }
+
+    .action-lbl {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    .action-sub {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .match-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all .2s;
+      border: 2px solid transparent;
+    }
+
+    .match-card:hover {
+      border-color: var(--amber);
+      box-shadow: var(--shadow-md);
+    }
+
+    .match-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(to bottom, var(--amber), var(--amber-deep));
+    }
+
+    .match-badge {
+      background: var(--green-pale);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .match-info {
+      flex: 1;
+    }
+
+    .match-crop {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 3px;
+    }
+
+    .match-buyer {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .match-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--cream-dark);
+      border-radius: 50px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+
+    .tag.price {
+      background: #FFF3E0;
+      color: #C45E28;
+    }
+
+    .tag.match {
+      background: var(--green-pale);
+      color: var(--green-deep);
+    }
+
+    .tag.pending {
+      background: #FFF8E1;
+      color: #F57C00;
+    }
+
+    .match-score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-circle {
+      width: 52px;
+      height: 52px;
+      background: conic-gradient(var(--green-leaf) calc(var(--pct) * 3.6deg), var(--cream-dark) 0);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .score-circle::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .score-num {
+      position: relative;
+      z-index: 1;
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--green-deep);
+    }
+
+    .score-lbl {
+      font-size: 10px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .listing-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: 14px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .listing-card:hover {
+      transform: translateX(3px);
+    }
+
+    .listing-thumb {
+      width: 56px;
+      height: 56px;
+      background: var(--green-pale);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .listing-info {
+      flex: 1;
+    }
+
+    .listing-crop {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+
+    .listing-meta {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .listing-price {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--green-mid);
+    }
+
+    .listing-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: #FFF8E1;
+      color: #F57C00;
+    }
+
+    .status-approved {
+      background: var(--green-pale);
+      color: var(--green-deep);
+    }
+
+    .status-rejected {
+      background: #FFEBEE;
+      color: var(--error);
+    }
+
+    .ai-chat-banner {
+      background: linear-gradient(135deg, #1a3a2a, #2D6A4F);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 28px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-chat-banner::after {
+      content: '✨';
+      position: absolute;
+      right: -10px;
+      top: -10px;
+      font-size: 80px;
+      opacity: .06;
+    }
+
+    .ai-orb {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--amber), #FF8C42);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(244, 162, 97, .4);
+    }
+
+    .ai-text h4 {
+      color: #fff;
+      font-size: 16px;
+      margin-bottom: 3px;
+    }
+
+    .ai-text p {
+      color: rgba(255, 255, 255, .6);
+      font-size: 13px;
+    }
+
+    .ai-arrow {
+      margin-left: auto;
+      color: rgba(255, 255, 255, .4);
+      font-size: 20px;
+    }
+
+    /* ── BOTTOM NAV ─────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--cream-dark);
+      display: flex;
+      padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 20px rgba(27, 67, 50, .08);
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 0;
+      background: none;
+      border: none;
+      transition: all .2s;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: var(--green-pale);
+    }
+
+    .nav-item.active .nav-lbl {
+      color: var(--green-mid);
+      font-weight: 700;
+    }
+
+    .nav-icon-wrap {
+      width: 44px;
+      height: 32px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all .2s;
+    }
+
+    .nav-lbl {
+      font-size: 10px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-weight: 600;
+    }
+
+    /* ─────────────────────────────────────────
+   ADD LISTING FORM
+───────────────────────────────────────── */
+    #screen-add-listing {
+      background: var(--cream);
+      padding-bottom: 100px;
+    }
+
+    .form-header {
+      background: var(--green-mid);
+      padding: 48px 24px 36px;
+      position: relative;
+    }
+
+    .form-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: var(--cream);
+      border-radius: 32px 32px 0 0;
+    }
+
+    .form-header h2 {
+      color: #fff;
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+
+    .form-header p {
+      color: rgba(255, 255, 255, .7);
+      font-size: 14px;
+    }
+
+    .form-body {
+      padding: 20px 20px 0;
+    }
+
+    .crop-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .crop-option {
+      background: var(--white);
+      border: 2.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .crop-option:hover {
+      border-color: var(--green-soft);
+    }
+
+    .crop-option.selected {
+      border-color: var(--green-mid);
+      background: var(--green-pale);
+    }
+
+    .crop-option-emoji {
+      font-size: 26px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .crop-option-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+
+    .quality-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .quality-option {
+      flex: 1;
+      background: var(--white);
+      border: 2.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+
+    .quality-option.selected {
+      border-color: var(--green-mid);
+      background: var(--green-pale);
+      color: var(--green-deep);
+    }
+
+    .number-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border: 2.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .num-btn {
+      background: var(--cream-dark);
+      border: none;
+      cursor: pointer;
+      width: 54px;
+      height: 58px;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-mid);
+      transition: background .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-btn:hover {
+      background: var(--green-pale);
+    }
+
+    .num-input {
+      flex: 1;
+      text-align: center;
+      border: none;
+      outline: none;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'Fraunces', serif;
+      color: var(--text-dark);
+      background: transparent;
+      padding: 10px;
+    }
+
+    /* ─────────────────────────────────────────
+   AI CHAT
+───────────────────────────────────────── */
+    #screen-ai {
+      background: var(--cream);
+      padding-bottom: 0;
+    }
+
+    .chat-header {
+      background: linear-gradient(150deg, #12261A 0%, #1B4332 100%);
+      padding: 48px 24px 32px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .chat-header-text h2 {
+      color: #fff;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .chat-header-text p {
+      color: rgba(255, 255, 255, .6);
+      font-size: 13px;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      padding-bottom: 160px;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .bubble-bot {
+      background: var(--white);
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+      box-shadow: var(--shadow-sm);
+      color: var(--text-dark);
+    }
+
+    .bubble-user {
+      background: var(--green-mid);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+
+    .bubble-meta {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-input-wrap {
+      position: fixed;
+      bottom: 80px;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: var(--cream);
+      border-top: 1px solid var(--cream-dark);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--white);
+      border: 2px solid var(--cream-dark);
+      border-radius: 50px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-family: 'Noto Sans', sans-serif;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--green-leaf);
+    }
+
+    .chat-send {
+      width: 50px;
+      height: 50px;
+      background: var(--green-mid);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(45, 106, 79, .3);
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+
+    .chat-send:hover {
+      background: var(--green-deep);
+      transform: scale(1.05);
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .quick-prompts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-chip {
+      background: var(--white);
+      border: 2px solid var(--cream-dark);
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--green-leaf);
+      color: var(--green-mid);
+    }
+
+    /* ─────────────────────────────────────────
+   EXPORTER DASHBOARD
+───────────────────────────────────────── */
+    #screen-exporter-dashboard {
+      background: var(--cream);
+      padding-bottom: 90px;
+    }
+
+    .exp-header {
+      background: linear-gradient(150deg, #7C3A0A 0%, #C45E28 100%);
+      padding: 48px 24px 28px;
+      position: relative;
+    }
+
+    .exp-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 20px 16px;
+      background: #7C3A0A;
+    }
+
+    .exp-stat-chip {
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .exp-stat-val {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 24px;
+      color: var(--sun);
+      display: block;
+    }
+
+    .exp-stat-lbl {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .5);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ─────────────────────────────────────────
+   ADMIN DASHBOARD
+───────────────────────────────────────── */
+    #screen-admin-dashboard {
+      background: var(--cream);
+      padding-bottom: 90px;
+    }
+
+    .admin-dash-header {
+      background: linear-gradient(150deg, #3A2810 0%, var(--earth) 100%);
+      padding: 48px 24px 28px;
+    }
+
+    .admin-section {
+      padding: 20px 16px;
+    }
+
+    .admin-panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+
+    .pending-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--amber);
+    }
+
+    .pending-card .crop-name {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .pending-card .crop-details {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+
+    .approve-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-approve {
+      flex: 1;
+      background: var(--green-pale);
+      color: var(--green-deep);
+      border: 2px solid var(--green-leaf);
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-approve:hover {
+      background: var(--green-leaf);
+      color: white;
+    }
+
+    .btn-reject {
+      flex: 1;
+      background: #FFEBEE;
+      color: var(--error);
+      border: 2px solid var(--error);
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-reject:hover {
+      background: var(--error);
+      color: white;
+    }
+
+    .user-row {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar.farmer {
+      background: var(--green-pale);
+    }
+
+    .user-avatar.exporter {
+      background: #FFF3E0;
+    }
+
+    .user-avatar.admin {
+      background: #F5EFE6;
+    }
+
+    .user-name {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .user-role-badge {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge-farmer {
+      background: var(--green-pale);
+      color: var(--green-deep);
+    }
+
+    .badge-exporter {
+      background: #FFF3E0;
+      color: #C45E28;
+    }
+
+    .badge-admin {
+      background: #F5EFE6;
+      color: var(--earth);
+    }
+
+    .audit-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--cream-dark);
+      font-size: 13px;
+      color: var(--text-mid);
+    }
+
+    .audit-time {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    /* ─────────────────────────────────────────
+   EMPTY STATE
+───────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state p {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ─────────────────────────────────────────
+   CONTRACTS SCREEN
+───────────────────────────────────────── */
+    #screen-contracts {
+      background: var(--cream);
+      padding-bottom: 90px;
+    }
+
+    .contract-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--green-leaf);
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .contract-card:hover {
+      transform: translateX(3px);
+    }
+
+    .contract-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .contract-details {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+
+    .contract-pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-pale);
+      color: var(--green-deep);
+      border: 2px solid var(--green-leaf);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .contract-pdf-btn:hover {
+      background: var(--green-leaf);
+      color: white;
+    }
+
+    /* ─────────────────────────────────────────
+   ANIMATIONS
+───────────────────────────────────────── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in>* {
+      animation: fadeUp .45s ease both;
+    }
+
+    .animate-in>*:nth-child(1) {
+      animation-delay: .05s;
+    }
+
+    .animate-in>*:nth-child(2) {
+      animation-delay: .12s;
+    }
+
+    .animate-in>*:nth-child(3) {
+      animation-delay: .19s;
+    }
+
+    .animate-in>*:nth-child(4) {
+      animation-delay: .26s;
+    }
+
+    .animate-in>*:nth-child(5) {
+      animation-delay: .33s;
+    }
+
+    .animate-in>*:nth-child(6) {
+      animation-delay: .40s;
+    }
+
+    /* ─────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────── */
+    .mt-4 {
+      margin-top: 16px;
+    }
+
+    .mb-4 {
+      margin-bottom: 16px;
+    }
+
+    .mt-6 {
+      margin-top: 24px;
+    }
+
+    .mb-6 {
+      margin-bottom: 24px;
+    }
+
+    .mt-8 {
+      margin-top: 32px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="lang-badge" id="langBtn" onclick="toggleLang()">EN / हिं</button>
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 1: WELCOME
+═══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-bg"></div>
+    <svg class="crop-pattern" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice">
+      <g fill="none" stroke="white">
+        <path d="M-10,180 C30,120 50,80 70,180" stroke-width="2" />
+        <path d="M30,180 C70,120 90,80 110,180" stroke-width="2" />
+        <path d="M70,180 C110,120 130,80 150,180" stroke-width="2" />
+        <path d="M110,180 C150,120 170,80 190,180" stroke-width="2" />
+        <path d="M150,180 C190,120 210,80 230,180" stroke-width="2" />
+        <path d="M190,180 C230,120 250,80 270,180" stroke-width="2" />
+        <path d="M230,180 C270,120 290,80 310,180" stroke-width="2" />
+        <path d="M270,180 C310,120 330,80 350,180" stroke-width="2" />
+        <path d="M310,180 C350,120 370,80 390,180" stroke-width="2" />
+        <ellipse cx="70" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="110" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="150" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="190" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="230" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="270" cy="80" rx="8" ry="16" stroke-width="1.5" />
+        <ellipse cx="310" cy="80" rx="8" ry="16" stroke-width="1.5" />
+      </g>
+    </svg>
+
+    <div class="welcome-content animate-in">
+      <div class="logo-mark">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path
+            d="M22 4 C12 4 4 12 4 22 C4 28 7 33 12 37 L12 22 C12 17 17 12 22 12 C27 12 32 17 32 22 L32 37 C37 33 40 28 40 22 C40 12 32 4 22 4Z"
+            fill="white" fill-opacity=".9" />
+          <path d="M22 44 C25 44 28 43 32 40 L32 22 C32 17 27 12 22 12 C17 12 12 17 12 22 L12 40 C16 43 19 44 22 44Z"
+            fill="white" fill-opacity=".4" />
+          <rect x="20" y="26" width="4" height="18" rx="2" fill="white" fill-opacity=".8" />
+        </svg>
+      </div>
+      <h1 class="welcome-title display">KisanSetu</h1>
+      <p class="welcome-tagline">Connecting Farmers, Creating Markets</p>
+      <p class="welcome-hindi">किसान और व्यापारी को जोड़ने वाला मंच</p>
+      <p class="welcome-subtitle">Sell your crops directly to exporters &amp; traders. Get fair prices. No middlemen.
+      </p>
+      <button class="welcome-cta" onclick="goto('screen-roles')">🌾 Get Started — शुरू करें</button>
+      <div class="welcome-sub-links">
+        <span>Already have an account?</span>
+        <button onclick="goto('screen-roles')">Sign in</button>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><span class="trust-number">12K+</span><span class="trust-label">Farmers</span></div>
+        <div class="trust-item"><span class="trust-number">₹4.2Cr</span><span class="trust-label">Traded</span></div>
+        <div class="trust-item"><span class="trust-number">18</span><span class="trust-label">States</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 2: ROLE SELECTION
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-roles">
+    <div class="roles-header">
+      <button class="back-btn" onclick="goto('screen-welcome')" style="color:rgba(255,255,255,.7); margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <h2>Who are you?</h2>
+      <p>आप कौन हैं? Choose your role to continue</p>
+    </div>
+    <div class="roles-body animate-in">
+      <p class="roles-intro">Tap the card that describes you</p>
+      <div class="role-card farmer" onclick="goto('screen-farmer-login')">
+        <div class="role-icon">🌾</div>
+        <div class="role-info">
+          <div class="role-title">Farmer</div>
+          <div class="role-hindi">किसान</div>
+          <div class="role-desc">I grow crops and want to sell directly to buyers at better prices</div>
+        </div>
+        <div class="role-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A9A82"
+            stroke-width="2.5" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg></div>
+      </div>
+      <div class="role-card exporter" onclick="goto('screen-exporter-login')">
+        <div class="role-icon">🚢</div>
+        <div class="role-info">
+          <div class="role-title">Trader / Exporter</div>
+          <div class="role-hindi">व्यापारी / निर्यातक</div>
+          <div class="role-desc">I buy crops from farmers and sell to domestic or international markets</div>
+        </div>
+        <div class="role-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C45E28"
+            stroke-width="2.5" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg></div>
+      </div>
+      <div class="role-card admin" onclick="goto('screen-admin-login')">
+        <div class="role-icon">⚙️</div>
+        <div class="role-info">
+          <div class="role-title">Admin</div>
+          <div class="role-hindi">प्रशासक</div>
+          <div class="role-desc">Platform administrator — manage approvals, users, and contracts</div>
+        </div>
+        <div class="role-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A07850"
+            stroke-width="2.5" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg></div>
+      </div>
+      <div style="text-align:center; margin-top:28px;">
+        <p style="color:var(--text-light); font-size:13px;">New here? Tap a card above to register too</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 3: FARMER LOGIN
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-farmer-login">
+    <div class="login-header">
+      <button class="back-btn" onclick="goto('screen-roles')" style="color:rgba(255,255,255,.7); margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <div class="login-icon-large">🌾</div>
+      <h2>Farmer Login</h2>
+      <p>किसान लॉगिन — Enter your details below</p>
+    </div>
+    <div class="login-body animate-in">
+      <div class="error-box" id="farmer-login-error"></div>
+      <div class="field-group">
+        <label class="field-label">📧 Email Address<span class="field-hint">Your registered email (farmer@example.com to
+            demo)</span></label>
+        <input class="field-input" id="farmer-email" type="email" placeholder="you@email.com" autocomplete="email" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🔑 Password</label>
+        <input class="field-input" id="farmer-password" type="password" placeholder="••••••••"
+          autocomplete="current-password" />
+      </div>
+      <button class="btn-primary" id="farmer-login-btn" onclick="doLogin('farmer')">
+        🔓 Login — प्रवेश करें
+      </button>
+      <div class="or-divider">or</div>
+      <button class="btn-secondary" onclick="goto('screen-farmer-register')">✍️ New Farmer? Register — नया
+        पंजीकरण</button>
+      <p class="register-prompt">Forgot password? <button onclick="showToast('OTP feature — add to app.js')">Get OTP on
+          Phone</button></p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 3B: FARMER REGISTER
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-farmer-register">
+    <div class="login-header">
+      <button class="back-btn" onclick="goto('screen-farmer-login')"
+        style="color:rgba(255,255,255,.7); margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <div class="login-icon-large">✍️</div>
+      <h2>Create Farmer Account</h2>
+      <p>नया खाता बनाएं — Free registration</p>
+    </div>
+    <div class="register-body">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:60%"></div>
+      </div>
+      <div class="step-indicator">Basic Information</div>
+      <div class="gap"></div>
+      <div class="error-box" id="farmer-reg-error"></div>
+      <div class="field-group">
+        <label class="field-label">👤 Your Full Name</label>
+        <input class="field-input" id="reg-name" placeholder="Ramesh Kumar Patel" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📧 Email Address</label>
+        <input class="field-input" id="reg-email" type="email" placeholder="you@email.com" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🔑 Password</label>
+        <input class="field-input" id="reg-password" type="password" placeholder="At least 6 characters" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📱 Mobile Number<span class="field-hint">For SMS alerts (optional)</span></label>
+        <input class="field-input" id="reg-phone" type="tel" placeholder="+91 98765 43210" inputmode="tel" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📍 Village / City</label>
+        <input class="field-input" id="reg-location" placeholder="e.g. Nashik, Maharashtra" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🗣️ Preferred Language</label>
+        <select class="field-select" id="reg-language">
+          <option value="English">English</option>
+          <option value="Hindi">हिंदी (Hindi)</option>
+          <option value="Marathi">मराठी (Marathi)</option>
+          <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="Telugu">తెలుగు (Telugu)</option>
+          <option value="Tamil">தமிழ் (Tamil)</option>
+          <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+          <option value="Bengali">বাংলা (Bengali)</option>
+          <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="farmer-reg-btn" onclick="doRegister('farmer')">
+        ✅ Create Account — खाता बनाएं
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 4: EXPORTER LOGIN
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-exporter-login">
+    <div class="login-header exporter-header">
+      <button class="back-btn" onclick="goto('screen-roles')" style="color:rgba(255,255,255,.7); margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <div class="login-icon-large">🚢</div>
+      <h2>Trader / Exporter Login</h2>
+      <p>व्यापारी लॉगिन — Enter your business credentials</p>
+    </div>
+    <div class="login-body animate-in">
+      <div class="error-box" id="exporter-login-error"></div>
+      <div class="field-group">
+        <label class="field-label">📧 Email Address<span class="field-hint">exporter@example.com to demo</span></label>
+        <input class="field-input" id="exporter-email" type="email" placeholder="you@company.com"
+          autocomplete="email" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🔑 Password</label>
+        <input class="field-input" id="exporter-password" type="password" placeholder="••••••••"
+          autocomplete="current-password" />
+      </div>
+      <button class="btn-primary amber" id="exporter-login-btn" onclick="doLogin('exporter')">
+        🔓 Login to Trade Platform
+      </button>
+      <div class="or-divider">or</div>
+      <button class="btn-secondary amber" onclick="goto('screen-exporter-register')">✍️ Register as Trader</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 4B: EXPORTER REGISTER
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-exporter-register">
+    <div class="login-header exporter-header">
+      <button class="back-btn" onclick="goto('screen-exporter-login')"
+        style="color:rgba(255,255,255,.7); margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <div class="login-icon-large">✍️</div>
+      <h2>Register as Trader</h2>
+      <p>व्यापारी पंजीकरण — Business registration</p>
+    </div>
+    <div class="register-body">
+      <div class="error-box" id="exporter-reg-error"></div>
+      <div class="field-group">
+        <label class="field-label">👤 Full Name</label>
+        <input class="field-input" id="exp-reg-name" placeholder="Your full name" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📧 Email Address</label>
+        <input class="field-input" id="exp-reg-email" type="email" placeholder="you@company.com" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🔑 Password</label>
+        <input class="field-input" id="exp-reg-password" type="password" placeholder="At least 6 characters" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🏢 Company / Organization</label>
+        <input class="field-input" id="exp-reg-org" placeholder="Your company name" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📍 Location</label>
+        <input class="field-input" id="exp-reg-location" placeholder="City, Country" />
+      </div>
+      <button class="btn-primary amber" id="exporter-reg-btn" onclick="doRegister('exporter')">
+        ✅ Create Trader Account
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 5: ADMIN LOGIN
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-admin-login">
+    <div class="login-header admin-header">
+      <button class="back-btn" onclick="goto('screen-roles')" style="color:rgba(255,255,255,.7); margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <div class="login-icon-large">⚙️</div>
+      <h2>Admin Login</h2>
+      <p>प्रशासक लॉगिन — admin@example.com to demo</p>
+    </div>
+    <div class="login-body animate-in">
+      <div class="error-box" id="admin-login-error"></div>
+      <div class="field-group">
+        <label class="field-label">📧 Admin Email</label>
+        <input class="field-input" id="admin-email" type="email" placeholder="admin@example.com" autocomplete="email" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">🔑 Password</label>
+        <input class="field-input" id="admin-password" type="password" placeholder="••••••••"
+          autocomplete="current-password" />
+      </div>
+      <button class="btn-primary earth" id="admin-login-btn" onclick="doLogin('admin')">
+        🔓 Admin Login
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 6: FARMER DASHBOARD
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <p class="dash-greeting" id="dash-greeting">🌤️ Good Morning — नमस्ते</p>
+      <h2 class="dash-name display" id="dash-name">Welcome Back 👋</h2>
+      <div class="dash-location" id="dash-location">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+          <circle cx="12" cy="9" r="2.5" />
+        </svg>
+        Loading...
+      </div>
+      <div class="weather-pill">☀️ 28°C &nbsp;|&nbsp; Good day to harvest &nbsp;|&nbsp; No rain expected</div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-chip"><span class="stat-chip-val" id="stat-listings">—</span><span class="stat-chip-lbl">My
+          Listings</span></div>
+      <div class="stat-chip"><span class="stat-chip-val" id="stat-matches">—</span><span
+          class="stat-chip-lbl">Matches</span></div>
+      <div class="stat-chip"><span class="stat-chip-val" id="stat-contracts">—</span><span
+          class="stat-chip-lbl">Contracts</span></div>
+    </div>
+
+    <svg viewBox="0 0 400 32" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+      style="width:100%;height:32px;display:block;background:#1B4332;">
+      <path d="M0,0 C100,32 300,32 400,0 L400,32 L0,32 Z" fill="#F9F5F0" />
+    </svg>
+
+    <div class="dash-body">
+      <div class="ai-chat-banner" onclick="gotoWithNav('screen-ai')">
+        <div class="ai-orb">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+            stroke-linecap="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M12 2v3M12 19v3M2 12h3M19 12h3M5.64 5.64l2.12 2.12M16.24 16.24l2.12 2.12M5.64 18.36l2.12-2.12M16.24 7.76l2.12-2.12" />
+          </svg>
+        </div>
+        <div class="ai-text">
+          <h4>Ask KisanAI — किसान AI</h4>
+          <p>Get advice on prices, crops, and contracts</p>
+        </div>
+        <span class="ai-arrow">›</span>
+      </div>
+
+      <div class="section-title">
+        Quick Actions
+        <span class="section-title-view">See All</span>
+      </div>
+      <div class="action-grid">
+        <div class="action-tile wide" onclick="gotoWithNav('screen-add-listing')">
+          <div class="action-emoji">🌱</div>
+          <div>
+            <div class="action-lbl">Add My Crop — फसल जोड़ें</div>
+            <div class="action-sub">List a new crop for sale</div>
+          </div>
+          <svg style="margin-left:auto;flex-shrink:0;" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="rgba(255,255,255,.6)" stroke-width="2.5" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </div>
+        <div class="action-tile" onclick="gotoWithNav('screen-contracts')">
+          <div class="action-emoji">📜</div>
+          <div class="action-lbl">My Contracts</div>
+          <div class="action-sub">View &amp; download</div>
+        </div>
+        <div class="action-tile" onclick="scrollToMatches()">
+          <div class="action-emoji">🤝</div>
+          <div class="action-lbl">Buyer Matches</div>
+          <div class="action-sub" id="match-count-hint">Loading...</div>
+        </div>
+        <div class="action-tile" onclick="gotoWithNav('screen-ai')">
+          <div class="action-emoji">📈</div>
+          <div class="action-lbl">Ask AI Prices</div>
+          <div class="action-sub">Today's mandi rates</div>
+        </div>
+        <div class="action-tile" onclick="doLogout()">
+          <div class="action-emoji">🚪</div>
+          <div class="action-lbl">Logout</div>
+          <div class="action-sub">Sign out safely</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="matches-section">
+        🔥 Top Buyer Matches
+        <span class="section-title-view" onclick="gotoWithNav('screen-contracts')">View Contracts</span>
+      </div>
+      <div id="matches-list">
+        <div class="skeleton" style="height:100px;margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:100px;margin-bottom:12px;"></div>
+      </div>
+
+      <div class="section-title mt-8">
+        📦 My Crop Listings
+        <span class="section-title-view" onclick="gotoWithNav('screen-add-listing')">+ Add New</span>
+      </div>
+      <div id="listings-list">
+        <div class="skeleton" style="height:80px;margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:80px;margin-bottom:12px;"></div>
+      </div>
+
+      <div style="height:20px;"></div>
+    </div>
+
+    <div class="bottom-nav" id="farmer-nav">
+      <button class="nav-item active" id="nav-home" onclick="setNav(this,'screen-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item" id="nav-add" onclick="setNav(this,'screen-add-listing')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Add Crop</span>
+      </button>
+      <button class="nav-item" id="nav-ai" onclick="setNav(this,'screen-ai')">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item" id="nav-contracts" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 7: ADD CROP LISTING
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-add-listing">
+    <div class="form-header">
+      <button class="back-btn" onclick="goto('screen-dashboard')"
+        style="color:rgba(255,255,255,.7);margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <h2>Add Your Crop</h2>
+      <p>अपनी फसल जोड़ें — Fill the details below</p>
+    </div>
+    <div class="form-body animate-in" style="padding-bottom:120px;">
+      <div class="error-box" id="listing-error"></div>
+      <div class="field-group">
+        <label class="field-label">🌱 Which Crop? — कौनसी फसल?</label>
+        <div class="crop-selector" id="cropSelector">
+          <div class="crop-option selected" onclick="selectCrop(this)" data-crop="Tomato">
+            <span class="crop-option-emoji">🍅</span><span class="crop-option-lbl">Tomato</span>
+          </div>
+          <div class="crop-option" onclick="selectCrop(this)" data-crop="Onion">
+            <span class="crop-option-emoji">🧅</span><span class="crop-option-lbl">Onion</span>
+          </div>
+          <div class="crop-option" onclick="selectCrop(this)" data-crop="Corn">
+            <span class="crop-option-emoji">🌽</span><span class="crop-option-lbl">Corn</span>
+          </div>
+          <div class="crop-option" onclick="selectCrop(this)" data-crop="Rice">
+            <span class="crop-option-emoji">🍚</span><span class="crop-option-lbl">Rice</span>
+          </div>
+          <div class="crop-option" onclick="selectCrop(this)" data-crop="Wheat">
+            <span class="crop-option-emoji">🌾</span><span class="crop-option-lbl">Wheat</span>
+          </div>
+          <div class="crop-option" onclick="selectCropOther(this)">
+            <span class="crop-option-emoji">➕</span><span class="crop-option-lbl">Other</span>
+          </div>
+        </div>
+        <input class="field-input" id="crop-other" placeholder="Enter crop name"
+          style="display:none;margin-top:10px;" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">⚖️ Quantity (Quintals) — मात्रा</label>
+        <div class="number-input-wrap">
+          <button class="num-btn" onclick="changeNum('qty',-50)">−</button>
+          <input class="num-input" id="qty" value="100" />
+          <button class="num-btn" onclick="changeNum('qty',50)">+</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">💰 Expected Price (₹ per kg) — कीमत</label>
+        <div class="number-input-wrap">
+          <button class="num-btn" onclick="changeNum('price',-1)">−</button>
+          <input class="num-input" id="price" value="20" />
+          <button class="num-btn" onclick="changeNum('price',1)">+</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">⭐ Quality Grade — गुणवत्ता</label>
+        <div class="quality-selector">
+          <div class="quality-option selected" onclick="selectQuality(this)" data-quality="A">⭐⭐⭐ Grade A</div>
+          <div class="quality-option" onclick="selectQuality(this)" data-quality="B">⭐⭐ Grade B</div>
+          <div class="quality-option" onclick="selectQuality(this)" data-quality="C">⭐ Grade C</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">📍 Harvest Location — जगह</label>
+        <input class="field-input" id="listing-location" placeholder="e.g. Nashik, Maharashtra" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">📅 Harvest Date — कटाई की तारीख</label>
+        <input class="field-input" id="listing-date" type="date" />
+      </div>
+      <button class="btn-primary" id="listing-btn" onclick="submitListing()">
+        🚀 Submit Listing — सूचीबद्ध करें
+      </button>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="setNav(this,'screen-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item active" onclick="setNav(this,'screen-add-listing')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Add Crop</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-ai')">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 8: AI ASSISTANT
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-ai" style="padding-bottom:0;">
+    <div class="chat-header">
+      <div class="ai-orb" style="width:56px;height:56px;flex-shrink:0;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+          stroke-linecap="round">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M12 2v3M12 19v3M2 12h3M19 12h3M5.64 5.64l2.12 2.12M16.24 16.24l2.12 2.12M5.64 18.36l2.12-2.12M16.24 7.76l2.12-2.12" />
+        </svg>
+      </div>
+      <div class="chat-header-text">
+        <h2>KisanAI — किसान AI</h2>
+        <p>Ask anything about crops, prices &amp; trade</p>
+      </div>
+      <button
+        style="margin-left:auto;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.5);font-size:24px;"
+        onclick="goto('screen-dashboard')">✕</button>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div>
+        <div class="bubble-meta">🤖 KisanAI</div>
+        <div class="chat-bubble bubble-bot">
+          नमस्ते! 🙏<br /><br />
+          I'm your AI farming assistant. I can help you with:<br />
+          <ul style="margin-top:8px;padding-left:18px;line-height:2;">
+            <li>📈 Today's mandi prices</li>
+            <li>🤝 Finding the best buyers</li>
+            <li>📜 Understanding contracts</li>
+            <li>🌱 Crop quality tips</li>
+          </ul>
+          <br />What would you like to know?
+        </div>
+      </div>
+      <div style="margin:-8px 0 8px;">
+        <div class="quick-prompts">
+          <div class="quick-chip" onclick="sendMsg('What is the price of tomatoes today?')">🍅 Tomato price</div>
+          <div class="quick-chip" onclick="sendMsg('Who are the best buyers for my onions?')">🧅 Best buyers</div>
+          <div class="quick-chip" onclick="sendMsg('How do I improve my crop quality?')">⭐ Quality tips</div>
+          <div class="quick-chip" onclick="sendMsg('Explain my contract in simple words')">📜 Contracts</div>
+          <div class="quick-chip" onclick="sendMsg('When should I harvest my tomatoes?')">📅 Harvest time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-wrap">
+      <input class="chat-input" id="chatInput" placeholder="Type your question here..."
+        onkeydown="if(event.key==='Enter') sendMsg()" />
+      <button class="chat-send" onclick="sendMsg()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"
+          stroke-linecap="round">
+          <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 19-7z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="setNav(this,'screen-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-add-listing')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Add Crop</span>
+      </button>
+      <button class="nav-item active">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 9: CONTRACTS
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-contracts">
+    <div class="form-header" style="background: linear-gradient(150deg,#12261A,#1B4332);">
+      <button class="back-btn" onclick="goto('screen-dashboard')"
+        style="color:rgba(255,255,255,.7);margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <h2>My Contracts</h2>
+      <p>📜 Trade agreements and signed deals</p>
+    </div>
+    <div class="form-body" style="padding-bottom:100px;">
+      <div class="gap"></div>
+
+      <!-- Generate contract -->
+      <div class="section-title">➕ Generate New Contract</div>
+      <div
+        style="background:var(--white);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-sm);margin-bottom:24px;">
+        <div class="field-group">
+          <label class="field-label">Select a Matched Opportunity</label>
+          <select class="field-select" id="contractMatchSelect">
+            <option value="">Loading matches...</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Special Terms (Optional)</label>
+          <textarea id="specialTerms" class="field-input" rows="4"
+            placeholder="e.g. Payment within 7 days, delivery at farm gate..."></textarea>
+        </div>
+        <button class="btn-primary" id="contract-gen-btn" onclick="generateContract()">
+          📄 Generate Contract
+        </button>
+      </div>
+
+      <!-- Existing contracts -->
+      <div class="section-title">📋 My Existing Contracts</div>
+      <div id="contracts-list">
+        <div class="skeleton" style="height:80px;margin-bottom:12px;"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="setNav(this,'screen-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-add-listing')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Add Crop</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-ai')">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item active" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 10: EXPORTER DASHBOARD
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-exporter-dashboard">
+    <div class="exp-header">
+      <p class="dash-greeting" style="color:rgba(255,255,255,.7)">🚢 Trade Platform</p>
+      <h2 class="dash-name display" id="exp-dash-name">Welcome, Trader 👋</h2>
+      <div class="dash-location" id="exp-dash-location">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+          <circle cx="12" cy="9" r="2.5" />
+        </svg>
+        Loading...
+      </div>
+    </div>
+
+    <div class="exp-stat-strip">
+      <div class="exp-stat-chip"><span class="exp-stat-val" id="exp-stat-req">—</span><span
+          class="exp-stat-lbl">Requirements</span></div>
+      <div class="exp-stat-chip"><span class="exp-stat-val" id="exp-stat-matches">—</span><span
+          class="exp-stat-lbl">Matches</span></div>
+      <div class="exp-stat-chip"><span class="exp-stat-val" id="exp-stat-contracts">—</span><span
+          class="exp-stat-lbl">Contracts</span></div>
+    </div>
+
+    <svg viewBox="0 0 400 32" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+      style="width:100%;height:32px;display:block;background:#7C3A0A;">
+      <path d="M0,0 C100,32 300,32 400,0 L400,32 L0,32 Z" fill="#F9F5F0" />
+    </svg>
+
+    <div class="dash-body">
+      <div class="section-title">Quick Actions</div>
+      <div class="action-grid">
+        <div class="action-tile wide" style="background:linear-gradient(135deg,#7C3A0A,#C45E28);"
+          onclick="gotoWithNav('screen-add-requirement')">
+          <div class="action-emoji">📋</div>
+          <div>
+            <div class="action-lbl">Post New Requirement</div>
+            <div class="action-sub">Tell farmers what you need</div>
+          </div>
+          <svg style="margin-left:auto;flex-shrink:0;" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="rgba(255,255,255,.6)" stroke-width="2.5" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </div>
+        <div class="action-tile" onclick="gotoWithNav('screen-contracts')">
+          <div class="action-emoji">📜</div>
+          <div class="action-lbl">Contracts</div>
+          <div class="action-sub">View &amp; sign</div>
+        </div>
+        <div class="action-tile" onclick="scrollToFarmerListings()">
+          <div class="action-emoji">🌾</div>
+          <div class="action-lbl">Browse Farmers</div>
+          <div class="action-sub" id="exp-farmer-hint">Loading...</div>
+        </div>
+        <div class="action-tile" onclick="gotoWithNav('screen-ai')">
+          <div class="action-emoji">🤖</div>
+          <div class="action-lbl">AI Assistant</div>
+          <div class="action-sub">Market insights</div>
+        </div>
+        <div class="action-tile" onclick="doLogout()">
+          <div class="action-emoji">🚪</div>
+          <div class="action-lbl">Logout</div>
+          <div class="action-sub">Sign out</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="exp-matches-section">🔥 Farmer Matches</div>
+      <div id="exp-matches-list">
+        <div class="skeleton" style="height:100px;margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:100px;"></div>
+      </div>
+
+      <div class="section-title mt-8" id="all-farmers-section">🌾 All Farmer Listings</div>
+      <div id="exp-farmer-listings">
+        <div class="skeleton" style="height:80px;margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:80px;"></div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="setNav(this,'screen-exporter-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-add-requirement')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Requirement</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-ai')">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 11: ADD EXPORTER REQUIREMENT
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-add-requirement">
+    <div class="form-header" style="background:linear-gradient(150deg,#7C3A0A,#C45E28);">
+      <button class="back-btn" onclick="goto('screen-exporter-dashboard')"
+        style="color:rgba(255,255,255,.7);margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </button>
+      <h2>Post Requirement</h2>
+      <p>Tell farmers exactly what you need</p>
+    </div>
+    <div class="form-body animate-in" style="padding-bottom:120px;">
+      <div class="error-box" id="req-error"></div>
+      <div class="field-group">
+        <label class="field-label">🌾 Product Type</label>
+        <input class="field-input" id="req-product" placeholder="e.g. Tomatoes, Onions, Wheat" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">⚖️ Quantity Needed (Quintals)</label>
+        <div class="number-input-wrap">
+          <button class="num-btn" onclick="changeNum('req-qty',-100)">−</button>
+          <input class="num-input" id="req-qty" value="500" />
+          <button class="num-btn" onclick="changeNum('req-qty',100)">+</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">💰 Budget Price (₹ per kg)</label>
+        <div class="number-input-wrap">
+          <button class="num-btn" onclick="changeNum('req-price',-1)">−</button>
+          <input class="num-input" id="req-price" value="25" />
+          <button class="num-btn" onclick="changeNum('req-price',1)">+</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">🌍 Target Market</label>
+        <input class="field-input" id="req-market" placeholder="e.g. UAE, Saudi Arabia, Local Retail" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">⭐ Quality Requirement</label>
+        <select class="field-select" id="req-quality">
+          <option value="Grade A">Grade A — Export Quality</option>
+          <option value="Grade B">Grade B — Local Market</option>
+          <option value="Any">Any Grade Acceptable</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">📅 Delivery Window</label>
+        <input class="field-input" id="req-delivery" placeholder="e.g. Within 30 days, April 2025" />
+      </div>
+      <button class="btn-primary amber" id="req-btn" onclick="submitRequirement()">
+        📋 Post Requirement
+      </button>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="setNav(this,'screen-exporter-dashboard')">
+        <div class="nav-icon-wrap">🏠</div><span class="nav-lbl">Home</span>
+      </button>
+      <button class="nav-item active" onclick="setNav(this,'screen-add-requirement')">
+        <div class="nav-icon-wrap">➕</div><span class="nav-lbl">Requirement</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-ai')">
+        <div class="nav-icon-wrap">🤖</div><span class="nav-lbl">AI Help</span>
+      </button>
+      <button class="nav-item" onclick="setNav(this,'screen-contracts')">
+        <div class="nav-icon-wrap">📜</div><span class="nav-lbl">Contracts</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <div class="nav-icon-wrap">👤</div><span class="nav-lbl">Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     SCREEN 12: ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+  <div class="screen" id="screen-admin-dashboard">
+    <div class="admin-dash-header">
+      <p style="color:rgba(255,255,255,.7);font-size:14px;margin-bottom:4px;">⚙️ Administrator Panel</p>
+      <h2 class="dash-name display" id="admin-dash-name">Admin Dashboard</h2>
+      <div style="display:flex;gap:16px;margin-top:12px;">
+        <div class="stat-chip" style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);">
+          <span class="stat-chip-val" id="admin-stat-users">—</span>
+          <span class="stat-chip-lbl">Users</span>
+        </div>
+        <div class="stat-chip" style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);">
+          <span class="stat-chip-val" id="admin-stat-pending">—</span>
+          <span class="stat-chip-lbl">Pending</span>
+        </div>
+        <div class="stat-chip" style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);">
+          <span class="stat-chip-val" id="admin-stat-contracts">—</span>
+          <span class="stat-chip-lbl">Contracts</span>
+        </div>
+      </div>
+    </div>
+
+    <svg viewBox="0 0 400 32" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+      style="width:100%;height:32px;display:block;background:#3A2810;">
+      <path d="M0,0 C100,32 300,32 400,0 L400,32 L0,32 Z" fill="#F9F5F0" />
+    </svg>
+
+    <div class="admin-section">
+      <div class="admin-panel-title">⏳ Pending Farmer Listings</div>
+      <div id="pending-farmers-list">
+        <div class="skeleton" style="height:100px;margin-bottom:10px;"></div>
+      </div>
+
+      <div class="admin-panel-title mt-8">⏳ Pending Exporter Requirements</div>
+      <div id="pending-exporters-list">
+        <div class="skeleton" style="height:100px;margin-bottom:10px;"></div>
+      </div>
+
+      <div class="admin-panel-title mt-8">👥 Platform Users</div>
+      <div id="admin-users-list">
+        <div class="skeleton" style="height:60px;margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:60px;margin-bottom:8px;"></div>
+      </div>
+
+      <div class="admin-panel-title mt-8">📋 Audit Trail</div>
+      <div id="admin-audit-list"
+        style="background:var(--white);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);">
+        <div class="skeleton" style="height:40px;margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:40px;"></div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button class="btn-primary earth" onclick="doLogout()">🚪 Logout</button>
+      </div>
+
+      <div style="height:40px;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     JAVASCRIPT — FULL INTEGRATION
+═══════════════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    /* ────────────────────────────────────────────
+       API ROUTE CONFIGURATION
+       Update these if your app.js uses different paths
+    ──────────────────────────────────────────── */
+    const API = {
+      register: '/register',
+      login: '/login',
+      logout: '/logout',
+      session: '/session',
+      farmerListings: '/farmer-listings',
+      exporterReqs: '/exporter-requirements',
+      matches: '/matches',
+      contracts: '/contracts',
+      chat: '/chat',
+      notifications: '/notifications',
+      adminUsers: '/admin/users',
+      adminFarmers: '/admin/farmer-listings',
+      adminExporters: '/admin/exporter-requirements',
+      adminAudit: '/admin/audit',
+      adminApprove: (type, id) => `/admin/${type}/${id}/approve`,
+      adminReject: (type, id) => `/admin/${type}/${id}/reject`,
+    };
+
+    /* ────────────────────────────────────────────
+       APP STATE
+    ──────────────────────────────────────────── */
+    let currentUser = null;
+    let currentRole = null;
+    let appMatches = [];
+    let appListings = [];
+
+    /* ────────────────────────────────────────────
+       NAVIGATION
+    ──────────────────────────────────────────── */
+    function goto(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) { target.classList.add('active'); target.scrollTop = 0; }
+      window.scrollTo(0, 0);
+    }
+
+    function gotoWithNav(id) {
+      // sync nav buttons when navigating programmatically
+      const navMap = {
+        'screen-dashboard': 'nav-home',
+        'screen-add-listing': 'nav-add',
+        'screen-ai': 'nav-ai',
+        'screen-contracts': 'nav-contracts',
+      };
+      const nav = document.querySelector('.bottom-nav');
+      if (nav) {
+        nav.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        const btnId = navMap[id];
+        if (btnId) {
+          const btn = document.getElementById(btnId);
+          if (btn) btn.classList.add('active');
+        }
+      }
+      goto(id);
+      // load data when navigating to screens
+      if (id === 'screen-contracts') loadContracts();
+    }
+
+    function setNav(btn, screenId) {
+      const nav = btn.closest('.bottom-nav');
+      if (nav) nav.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      goto(screenId);
+      if (screenId === 'screen-contracts') loadContracts();
+    }
+
+    function scrollToMatches() {
+      goto('screen-dashboard');
+      setTimeout(() => {
+        const el = document.getElementById('matches-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    function scrollToFarmerListings() {
+      goto('screen-exporter-dashboard');
+      setTimeout(() => {
+        const el = document.getElementById('all-farmers-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    /* ────────────────────────────────────────────
+       TOAST
+    ──────────────────────────────────────────── */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* ────────────────────────────────────────────
+       LOADING
+    ──────────────────────────────────────────── */
+    function showLoading(msg = 'Loading...') {
+      const existing = document.getElementById('globalLoader');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.id = 'globalLoader';
+      el.className = 'loading-overlay';
+      el.innerHTML = `<div class="loading-card"><div class="spinner" style="width:36px;height:36px;border-width:4px;border-top-color:var(--green-mid);border-color:var(--cream-dark);"></div><p>${msg}</p></div>`;
+      document.body.appendChild(el);
+    }
+    function hideLoading() {
+      const el = document.getElementById('globalLoader');
+      if (el) el.remove();
+    }
+
+    /* ────────────────────────────────────────────
+       ERROR BOX
+    ──────────────────────────────────────────── */
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = '⚠️ ' + msg; el.classList.add('show'); }
+    }
+    function clearError(id) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = ''; el.classList.remove('show'); }
+    }
+
+    /* ────────────────────────────────────────────
+       API HELPER
+    ──────────────────────────────────────────── */
+    async function apiCall(method, url, body = null) {
+      const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin', // send session cookies
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    /* ────────────────────────────────────────────
+       AUTH — LOGIN
+    ──────────────────────────────────────────── */
+    async function doLogin(role) {
+      const emailId = role === 'farmer' ? 'farmer-email' : role === 'exporter' ? 'exporter-email' : 'admin-email';
+      const passwordId = role === 'farmer' ? 'farmer-password' : role === 'exporter' ? 'exporter-password' : 'admin-password';
+      const errorId = `${role}-login-error`;
+      const btnId = `${role}-login-btn`;
+
+      clearError(errorId);
+      const email = document.getElementById(emailId).value.trim();
+      const password = document.getElementById(passwordId).value;
+
+      if (!email || !password) { showError(errorId, 'Please enter email and password.'); return; }
+
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Logging in...`;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.login, { email, password, role });
+        if (ok) {
+          currentUser = data.user || data;
+          currentRole = role;
+          afterLogin(role);
+        } else {
+          showError(errorId, data.message || data.error || 'Invalid email or password. Please try again.');
+        }
+      } catch (e) {
+        showError(errorId, 'Cannot connect to server. Make sure the backend is running.');
+      } finally {
+        btn.disabled = false;
+        const labels = { farmer: '🔓 Login — प्रवेश करें', exporter: '🔓 Login to Trade Platform', admin: '🔓 Admin Login' };
+        btn.innerHTML = labels[role];
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       AUTH — REGISTER
+    ──────────────────────────────────────────── */
+    async function doRegister(role) {
+      const isFarmer = role === 'farmer';
+      const errorId = isFarmer ? 'farmer-reg-error' : 'exporter-reg-error';
+      const btnId = isFarmer ? 'farmer-reg-btn' : 'exporter-reg-btn';
+      clearError(errorId);
+
+      let body;
+      if (isFarmer) {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const phone = document.getElementById('reg-phone').value.trim();
+        const location = document.getElementById('reg-location').value.trim();
+        const language = document.getElementById('reg-language').value;
+        if (!name || !email || !password) { showError(errorId, 'Name, email and password are required.'); return; }
+        body = { name, email, password, role: 'farmer', phone, location, language, emailNotifications: 'true', smsNotifications: phone ? 'true' : 'false' };
+      } else {
+        const name = document.getElementById('exp-reg-name').value.trim();
+        const email = document.getElementById('exp-reg-email').value.trim();
+        const password = document.getElementById('exp-reg-password').value;
+        const org = document.getElementById('exp-reg-org').value.trim();
+        const location = document.getElementById('exp-reg-location').value.trim();
+        if (!name || !email || !password) { showError(errorId, 'Name, email and password are required.'); return; }
+        body = { name, email, password, role: 'exporter', organization: org, location, emailNotifications: 'true', smsNotifications: 'false' };
+      }
+
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Creating account...`;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.register, body);
+        if (ok) {
+          showToast('✅ Account created! Please login.');
+          goto(isFarmer ? 'screen-farmer-login' : 'screen-exporter-login');
+        } else {
+          showError(errorId, data.message || data.error || 'Registration failed. Email may already be used.');
+        }
+      } catch (e) {
+        showError(errorId, 'Cannot connect to server. Make sure the backend is running.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = isFarmer ? '✅ Create Account — खाता बनाएं' : '✅ Create Trader Account';
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       AUTH — LOGOUT
+    ──────────────────────────────────────────── */
+    async function doLogout() {
+      try { await apiCall('POST', API.logout); } catch (e) { }
+      currentUser = null;
+      currentRole = null;
+      appMatches = [];
+      appListings = [];
+      goto('screen-welcome');
+      showToast('👋 Logged out successfully');
+    }
+
+    /* ────────────────────────────────────────────
+       AFTER LOGIN — route to correct dashboard
+    ──────────────────────────────────────────── */
+    function afterLogin(role) {
+      if (role === 'farmer') {
+        populateFarmerDashboard();
+        goto('screen-dashboard');
+      } else if (role === 'exporter') {
+        populateExporterDashboard();
+        goto('screen-exporter-dashboard');
+      } else if (role === 'admin') {
+        populateAdminDashboard();
+        goto('screen-admin-dashboard');
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       FARMER DASHBOARD POPULATION
+    ──────────────────────────────────────────── */
+    async function populateFarmerDashboard() {
+      // Greet user
+      const name = currentUser?.name || 'Farmer';
+      const location = currentUser?.location || '';
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? '🌤️ Good Morning — शुभ प्रभात' : hour < 17 ? '☀️ Good Afternoon — नमस्ते' : '🌙 Good Evening — शुभ संध्या';
+
+      document.getElementById('dash-greeting').textContent = greet;
+      document.getElementById('dash-name').textContent = name + ' 👋';
+      document.getElementById('dash-location').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg> ${location || 'India'}`;
+
+      // Load farmer's own listings
+      loadFarmerListings();
+      // Load matches
+      loadMatches();
+      // Load contracts count
+      loadContractCount();
+    }
+
+    async function loadFarmerListings() {
+      try {
+        const { ok, data } = await apiCall('GET', API.farmerListings);
+        if (ok) {
+          appListings = Array.isArray(data) ? data : (data.listings || []);
+          // filter to current user if possible
+          const mine = appListings.filter(l => !l.userId || l.userId === currentUser?.id || l.userEmail === currentUser?.email);
+          document.getElementById('stat-listings').textContent = mine.length;
+          renderListings(mine.length > 0 ? mine : appListings.slice(0, 5), 'listings-list');
+        }
+      } catch (e) {
+        document.getElementById('listings-list').innerHTML = '<div class="empty-state"><div class="icon">🌱</div><p>No listings yet. Add your first crop!</p></div>';
+      }
+    }
+
+    async function loadMatches() {
+      try {
+        const { ok, data } = await apiCall('GET', API.matches);
+        if (ok) {
+          appMatches = Array.isArray(data) ? data : (data.matches || []);
+          document.getElementById('stat-matches').textContent = appMatches.length;
+          document.getElementById('match-count-hint').textContent = appMatches.length + ' found';
+          renderMatches(appMatches.slice(0, 3), 'matches-list');
+          // populate contract match select
+          populateMatchSelect(appMatches);
+        }
+      } catch (e) {
+        document.getElementById('matches-list').innerHTML = '<div class="empty-state"><div class="icon">🤝</div><p>No matches yet. List your crops to get matched!</p></div>';
+      }
+    }
+
+    async function loadContractCount() {
+      try {
+        const { ok, data } = await apiCall('GET', API.contracts);
+        if (ok) {
+          const list = Array.isArray(data) ? data : (data.contracts || []);
+          document.getElementById('stat-contracts').textContent = list.length;
+        }
+      } catch (e) { }
+    }
+
+    /* ────────────────────────────────────────────
+       RENDER HELPERS
+    ──────────────────────────────────────────── */
+    const CROP_EMOJIS = { tomato: '🍅', onion: '🧅', corn: '🌽', rice: '🍚', wheat: '🌾', potato: '🥔', mango: '🥭', cotton: '🌸', sugarcane: '🎋', default: '🌾' };
+    function cropEmoji(name) {
+      if (!name) return '🌾';
+      const k = name.toLowerCase();
+      for (const [key, emoji] of Object.entries(CROP_EMOJIS)) {
+        if (k.includes(key)) return emoji;
+      }
+      return '🌾';
+    }
+
+    function renderListings(listings, containerId) {
+      const el = document.getElementById(containerId);
+      if (!listings.length) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">🌱</div><p>No listings yet. Add your first crop!</p></div>';
+        return;
+      }
+      el.innerHTML = listings.map(l => `
+    <div class="listing-card">
+      <div class="listing-thumb">${cropEmoji(l.cropType)}</div>
+      <div class="listing-info">
+        <div class="listing-crop">${l.cropType || 'Unknown'}</div>
+        <div class="listing-meta">${l.location || ''}${l.quantity ? ' • ' + l.quantity + ' qtl' : ''}${l.quality ? ' • ' + l.quality : ''}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="listing-price">₹${l.expectedPrice || '—'}/kg</span>
+          <span class="listing-status ${l.status === 'approved' ? 'status-approved' : l.status === 'rejected' ? 'status-rejected' : 'status-pending'}">
+            ${l.status === 'approved' ? '✓ Approved' : l.status === 'rejected' ? '✕ Rejected' : '⏳ Pending'}
+          </span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function renderMatches(matches, containerId) {
+      const el = document.getElementById(containerId);
+      if (!matches.length) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">🤝</div><p>No matches yet. Your listings need admin approval first.</p></div>';
+        return;
+      }
+      el.innerHTML = matches.map((m, i) => {
+        const pct = m.score || m.matchScore || Math.floor(70 + Math.random() * 25);
+        const crop = m.cropType || m.productType || 'Produce';
+        const buyer = m.exporterName || m.farmerName || m.buyerName || 'Matched Party';
+        const price = m.price || m.expectedPrice || m.budgetPrice || '—';
+        const qty = m.quantity || m.quantityNeeded || '—';
+        return `
+      <div class="match-card">
+        <div class="match-badge">${cropEmoji(crop)}</div>
+        <div class="match-info">
+          <div class="match-crop">${crop}</div>
+          <div class="match-buyer">${buyer}</div>
+          <div class="match-tags">
+            <span class="tag price">₹${price}/kg</span>
+            <span class="tag">${qty} qtl</span>
+            <span class="tag match">✓ ${pct >= 85 ? 'Great Match' : 'Good Match'}</span>
+          </div>
+        </div>
+        <div class="match-score">
+          <div class="score-circle" style="--pct:${pct}"><span class="score-num">${pct}%</span></div>
+          <div class="score-lbl">Match</div>
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    /* ────────────────────────────────────────────
+       EXPORTER DASHBOARD POPULATION
+    ──────────────────────────────────────────── */
+    async function populateExporterDashboard() {
+      const name = currentUser?.name || 'Trader';
+      const location = currentUser?.location || currentUser?.organization || '';
+
+      document.getElementById('exp-dash-name').textContent = name + ' 👋';
+      document.getElementById('exp-dash-location').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg> ${location || 'India'}`;
+
+      // Load exporter requirements count
+      try {
+        const { ok, data } = await apiCall('GET', API.exporterReqs);
+        if (ok) {
+          const reqs = Array.isArray(data) ? data : (data.requirements || []);
+          const mine = reqs.filter(r => !r.userId || r.userId === currentUser?.id || r.userEmail === currentUser?.email);
+          document.getElementById('exp-stat-req').textContent = mine.length;
+        }
+      } catch (e) { }
+
+      // Load all farmer listings for exporter to browse
+      try {
+        const { ok, data } = await apiCall('GET', API.farmerListings);
+        if (ok) {
+          appListings = Array.isArray(data) ? data : (data.listings || []);
+          const approved = appListings.filter(l => l.status === 'approved' || !l.status);
+          document.getElementById('exp-farmer-hint').textContent = approved.length + ' available';
+          document.getElementById('exp-stat-matches').textContent = '—';
+          renderListings(approved.slice(0, 6), 'exp-farmer-listings');
+        }
+      } catch (e) {
+        document.getElementById('exp-farmer-listings').innerHTML = '<div class="empty-state"><div class="icon">🌾</div><p>No farmer listings available yet.</p></div>';
+      }
+
+      // Load matches for exporter
+      try {
+        const { ok, data } = await apiCall('GET', API.matches);
+        if (ok) {
+          appMatches = Array.isArray(data) ? data : (data.matches || []);
+          document.getElementById('exp-stat-matches').textContent = appMatches.length;
+          renderMatches(appMatches.slice(0, 3), 'exp-matches-list');
+          populateMatchSelect(appMatches);
+        }
+      } catch (e) {
+        document.getElementById('exp-matches-list').innerHTML = '<div class="empty-state"><div class="icon">🤝</div><p>No matches yet.</p></div>';
+      }
+
+      // Load contracts count
+      try {
+        const { ok, data } = await apiCall('GET', API.contracts);
+        if (ok) {
+          const list = Array.isArray(data) ? data : (data.contracts || []);
+          document.getElementById('exp-stat-contracts').textContent = list.length;
+        }
+      } catch (e) { }
+    }
+
+    /* ────────────────────────────────────────────
+       ADMIN DASHBOARD POPULATION
+    ──────────────────────────────────────────── */
+    async function populateAdminDashboard() {
+      document.getElementById('admin-dash-name').textContent = (currentUser?.name || 'Admin') + ' ⚙️';
+
+      // Load pending farmer listings
+      try {
+        const { ok, data } = await apiCall('GET', API.adminFarmers);
+        if (ok) {
+          const pending = (Array.isArray(data) ? data : (data.listings || [])).filter(l => l.status === 'pending');
+          document.getElementById('admin-stat-pending').textContent = pending.length;
+          renderPendingFarmers(pending);
+        }
+      } catch (e) {
+        try {
+          const { ok, data } = await apiCall('GET', API.farmerListings);
+          if (ok) {
+            const pending = (Array.isArray(data) ? data : (data.listings || [])).filter(l => l.status === 'pending');
+            document.getElementById('admin-stat-pending').textContent = pending.length;
+            renderPendingFarmers(pending);
+          }
+        } catch (e2) { }
+      }
+
+      // Load pending exporter requirements
+      try {
+        const { ok, data } = await apiCall('GET', API.adminExporters);
+        if (ok) {
+          const pending = (Array.isArray(data) ? data : (data.requirements || [])).filter(r => r.status === 'pending');
+          renderPendingExporters(pending);
+        }
+      } catch (e) { }
+
+      // Load users
+      try {
+        const { ok, data } = await apiCall('GET', API.adminUsers);
+        if (ok) {
+          const users = Array.isArray(data) ? data : (data.users || []);
+          document.getElementById('admin-stat-users').textContent = users.length;
+          renderAdminUsers(users);
+        }
+      } catch (e) {
+        document.getElementById('admin-users-list').innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No users found.</p></div>';
+      }
+
+      // Load audit
+      try {
+        const { ok, data } = await apiCall('GET', API.adminAudit);
+        if (ok) {
+          const logs = Array.isArray(data) ? data : (data.logs || data.audit || []);
+          renderAuditLogs(logs.slice(0, 10));
+        }
+      } catch (e) { }
+
+      // Load contracts count
+      try {
+        const { ok, data } = await apiCall('GET', API.contracts);
+        if (ok) {
+          const list = Array.isArray(data) ? data : (data.contracts || []);
+          document.getElementById('admin-stat-contracts').textContent = list.length;
+        }
+      } catch (e) { }
+    }
+
+    function renderPendingFarmers(listings) {
+      const el = document.getElementById('pending-farmers-list');
+      if (!listings.length) {
+        el.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="icon">✅</div><p>No pending farmer listings!</p></div>';
+        return;
+      }
+      el.innerHTML = listings.map(l => `
+    <div class="pending-card">
+      <div class="crop-name">${cropEmoji(l.cropType)} ${l.cropType || 'Unknown'}</div>
+      <div class="crop-details">
+        ${l.quantity ? l.quantity + ' qtl • ' : ''}
+        ${l.expectedPrice ? '₹' + l.expectedPrice + '/kg • ' : ''}
+        ${l.location || ''} ${l.quality ? '• ' + l.quality : ''}
+      </div>
+      <div class="approve-btns">
+        <button class="btn-approve" onclick="adminAction('farmer-listings','${l.id}','approve', this)">✅ Approve</button>
+        <button class="btn-reject"  onclick="adminAction('farmer-listings','${l.id}','reject', this)">✕ Reject</button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function renderPendingExporters(reqs) {
+      const el = document.getElementById('pending-exporters-list');
+      if (!reqs.length) {
+        el.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="icon">✅</div><p>No pending exporter requirements!</p></div>';
+        return;
+      }
+      el.innerHTML = reqs.map(r => `
+    <div class="pending-card" style="border-left-color:var(--amber);">
+      <div class="crop-name">🚢 ${r.productType || 'Unknown'}</div>
+      <div class="crop-details">
+        ${r.quantityNeeded ? r.quantityNeeded + ' qtl needed • ' : ''}
+        ${r.budgetPrice ? '₹' + r.budgetPrice + '/kg • ' : ''}
+        ${r.targetMarket || ''}
+      </div>
+      <div class="approve-btns">
+        <button class="btn-approve" onclick="adminAction('exporter-requirements','${r.id}','approve', this)">✅ Approve</button>
+        <button class="btn-reject"  onclick="adminAction('exporter-requirements','${r.id}','reject', this)">✕ Reject</button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function renderAdminUsers(users) {
+      const el = document.getElementById('admin-users-list');
+      if (!users.length) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No users found.</p></div>';
+        return;
+      }
+      el.innerHTML = users.map(u => `
+    <div class="user-row">
+      <div class="user-avatar ${u.role || 'farmer'}">${u.role === 'exporter' ? '🚢' : u.role === 'admin' ? '⚙️' : '🌾'}</div>
+      <div>
+        <div class="user-name">${u.name || 'Unknown'}</div>
+        <div class="user-email">${u.email || ''}</div>
+      </div>
+      <span class="user-role-badge badge-${u.role || 'farmer'}">${u.role || 'farmer'}</span>
+    </div>
+  `).join('');
+    }
+
+    function renderAuditLogs(logs) {
+      const el = document.getElementById('admin-audit-list');
+      if (!logs.length) {
+        el.innerHTML = '<p style="color:var(--text-light);font-size:13px;">No audit events yet.</p>';
+        return;
+      }
+      el.innerHTML = logs.map(log => `
+    <div class="audit-row">
+      <div>${log.message || log.action || log.event || JSON.stringify(log)}</div>
+      <div class="audit-time">${log.timestamp ? new Date(log.timestamp).toLocaleString() : log.createdAt || ''}</div>
+    </div>
+  `).join('');
+    }
+
+    async function adminAction(type, id, action, btn) {
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const { ok, data } = await apiCall('POST', API.adminApprove(type, id).replace('approve', action));
+        if (ok) {
+          showToast(action === 'approve' ? '✅ Approved successfully!' : '✕ Rejected.');
+          btn.closest('.pending-card').remove();
+        } else {
+          showToast('❌ ' + (data.message || 'Action failed.'));
+          btn.disabled = false;
+          btn.textContent = action === 'approve' ? '✅ Approve' : '✕ Reject';
+        }
+      } catch (e) {
+        showToast('❌ Cannot connect to server.');
+        btn.disabled = false;
+        btn.textContent = action === 'approve' ? '✅ Approve' : '✕ Reject';
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       ADD FARMER LISTING
+    ──────────────────────────────────────────── */
+    function selectCrop(el) {
+      el.closest('.crop-selector').querySelectorAll('.crop-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('crop-other').style.display = 'none';
+    }
+    function selectCropOther(el) {
+      el.closest('.crop-selector').querySelectorAll('.crop-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('crop-other').style.display = 'block';
+    }
+    function selectQuality(el) {
+      el.closest('.quality-selector').querySelectorAll('.quality-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function changeNum(id, delta) {
+      const el = document.getElementById(id);
+      let val = parseInt(el.value) + delta;
+      if (val < 0) val = 0;
+      el.value = val;
+    }
+
+    async function submitListing() {
+      clearError('listing-error');
+      const selectedCrop = document.querySelector('#cropSelector .crop-option.selected');
+      const cropType = selectedCrop?.dataset.crop === undefined
+        ? document.getElementById('crop-other').value.trim()
+        : selectedCrop?.dataset.crop || document.getElementById('crop-other').value.trim();
+      const quantity = parseInt(document.getElementById('qty').value);
+      const expectedPrice = parseInt(document.getElementById('price').value);
+      const quality = document.querySelector('.quality-option.selected')?.dataset.quality || 'A';
+      const location = document.getElementById('listing-location').value.trim();
+      const harvestSchedule = document.getElementById('listing-date').value;
+
+      if (!cropType) { showError('listing-error', 'Please select a crop type.'); return; }
+      if (!location) { showError('listing-error', 'Please enter your harvest location.'); return; }
+      if (!harvestSchedule) { showError('listing-error', 'Please enter the harvest date.'); return; }
+
+      const btn = document.getElementById('listing-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Submitting...`;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.farmerListings, {
+          cropType, quantity, expectedPrice, location, quality, harvestSchedule,
+          language: currentUser?.language || 'English'
+        });
+        if (ok) {
+          showToast('✅ Crop listed! Waiting for admin approval.');
+          setTimeout(() => {
+            goto('screen-dashboard');
+            populateFarmerDashboard();
+          }, 800);
+        } else {
+          showError('listing-error', data.message || data.error || 'Failed to submit listing. Please try again.');
+        }
+      } catch (e) {
+        showError('listing-error', 'Cannot connect to server. Make sure the backend is running.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🚀 Submit Listing — सूचीबद्ध करें';
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       ADD EXPORTER REQUIREMENT
+    ──────────────────────────────────────────── */
+    async function submitRequirement() {
+      clearError('req-error');
+      const productType = document.getElementById('req-product').value.trim();
+      const quantityNeeded = parseInt(document.getElementById('req-qty').value);
+      const budgetPrice = parseInt(document.getElementById('req-price').value);
+      const targetMarket = document.getElementById('req-market').value.trim();
+      const qualityRequirement = document.getElementById('req-quality').value;
+      const deliveryWindow = document.getElementById('req-delivery').value.trim();
+
+      if (!productType) { showError('req-error', 'Please enter the product type.'); return; }
+      if (!targetMarket) { showError('req-error', 'Please enter the target market.'); return; }
+      if (!deliveryWindow) { showError('req-error', 'Please enter the delivery window.'); return; }
+
+      const btn = document.getElementById('req-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Posting...`;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.exporterReqs, {
+          productType, quantityNeeded, budgetPrice, targetMarket, qualityRequirement, deliveryWindow,
+          language: currentUser?.language || 'English'
+        });
+        if (ok) {
+          showToast('✅ Requirement posted! Finding farmer matches.');
+          setTimeout(() => {
+            goto('screen-exporter-dashboard');
+            populateExporterDashboard();
+          }, 800);
+        } else {
+          showError('req-error', data.message || data.error || 'Failed to post requirement.');
+        }
+      } catch (e) {
+        showError('req-error', 'Cannot connect to server.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '📋 Post Requirement';
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       CONTRACTS
+    ──────────────────────────────────────────── */
+    function populateMatchSelect(matches) {
+      const sel = document.getElementById('contractMatchSelect');
+      if (!sel) return;
+      if (!matches.length) {
+        sel.innerHTML = '<option value="">No matches available yet</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">Select a match...</option>' +
+        matches.map(m => {
+          const label = `${m.cropType || m.productType || 'Produce'} — ${m.exporterName || m.farmerName || 'Matched Party'} (₹${m.price || m.budgetPrice || '—'}/kg)`;
+          const value = m.signature || m.id || JSON.stringify({ farmerId: m.farmerId, exporterId: m.exporterId });
+          return `<option value="${value}">${label}</option>`;
+        }).join('');
+    }
+
+    async function loadContracts() {
+      try {
+        const { ok, data } = await apiCall('GET', API.contracts);
+        const contracts = ok ? (Array.isArray(data) ? data : (data.contracts || [])) : [];
+
+        // Load matches for contract generation
+        if (!appMatches.length) {
+          const { ok: mOk, data: mData } = await apiCall('GET', API.matches);
+          if (mOk) { appMatches = Array.isArray(mData) ? mData : (mData.matches || []); }
+        }
+        populateMatchSelect(appMatches);
+
+        const el = document.getElementById('contracts-list');
+        if (!contracts.length) {
+          el.innerHTML = '<div class="empty-state"><div class="icon">📜</div><p>No contracts yet. Generate one from a matched opportunity above.</p></div>';
+          return;
+        }
+        el.innerHTML = contracts.map(c => `
+      <div class="contract-card">
+        <div class="contract-title">📜 ${c.title || c.cropType || 'Trade Contract'}</div>
+        <div class="contract-details">
+          ${c.farmerName || ''} ↔ ${c.exporterName || ''}
+          ${c.createdAt ? ' • ' + new Date(c.createdAt).toLocaleDateString() : ''}
+          ${c.specialTerms ? ' • ' + c.specialTerms.substring(0, 60) + '...' : ''}
+        </div>
+        ${c.pdfUrl || c.pdf
+            ? `<button class="contract-pdf-btn" onclick="window.open('${c.pdfUrl || c.pdf}','_blank')">📄 Download PDF</button>`
+            : '<span class="tag pending">Generating...</span>'}
+      </div>
+    `).join('');
+      } catch (e) {
+        document.getElementById('contracts-list').innerHTML = '<div class="empty-state"><div class="icon">📜</div><p>Could not load contracts.</p></div>';
+      }
+    }
+
+    async function generateContract() {
+      const matchSig = document.getElementById('contractMatchSelect').value;
+      const specialTerms = document.getElementById('specialTerms').value.trim();
+      if (!matchSig) { showToast('⚠️ Please select a match first.'); return; }
+
+      const btn = document.getElementById('contract-gen-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Generating contract...`;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.contracts, { matchSignature: matchSig, specialTerms });
+        if (ok) {
+          showToast('✅ Contract generated!');
+          document.getElementById('specialTerms').value = '';
+          loadContracts();
+        } else {
+          showToast('❌ ' + (data.message || 'Failed to generate contract.'));
+        }
+      } catch (e) {
+        showToast('❌ Cannot connect to server.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '📄 Generate Contract';
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       AI CHAT
+    ──────────────────────────────────────────── */
+    async function sendMsg(text) {
+      const input = document.getElementById('chatInput');
+      const msg = text || input.value.trim();
+      if (!msg) return;
+      input.value = '';
+
+      const body = document.getElementById('chatBody');
+
+      // User bubble
+      const userDiv = document.createElement('div');
+      userDiv.style.cssText = 'display:flex;flex-direction:column;align-items:flex-end;';
+      userDiv.innerHTML = `<div class="bubble-meta" style="justify-content:flex-end;">You</div><div class="chat-bubble bubble-user">${msg}</div>`;
+      body.appendChild(userDiv);
+
+      // Typing indicator
+      const typing = document.createElement('div');
+      typing.innerHTML = `<div class="bubble-meta">🤖 KisanAI</div><div class="chat-bubble bubble-bot" style="color:var(--text-light);">🌾 Thinking...</div>`;
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
+
+      try {
+        const { ok, data } = await apiCall('POST', API.chat, {
+          message: msg,
+          audience: currentRole || 'general',
+          language: currentUser?.language || 'English'
+        });
+
+        typing.remove();
+
+        const reply = ok
+          ? (data.response || data.message || data.reply || data.content || 'I received your question but could not get a response.')
+          : 'Sorry, I could not connect to the server. Please try again.';
+
+        const botDiv = document.createElement('div');
+        botDiv.innerHTML = `<div class="bubble-meta">🤖 KisanAI</div><div class="chat-bubble bubble-bot">${reply.replace(/\n/g, '<br/>')}</div>`;
+        body.appendChild(botDiv);
+        body.scrollTop = body.scrollHeight;
+
+      } catch (e) {
+        typing.remove();
+        const botDiv = document.createElement('div');
+        botDiv.innerHTML = `<div class="bubble-meta">🤖 KisanAI</div><div class="chat-bubble bubble-bot" style="color:var(--error);">❌ Cannot connect to server. Please check your internet connection.</div>`;
+        body.appendChild(botDiv);
+        body.scrollTop = body.scrollHeight;
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       LANGUAGE TOGGLE
+    ──────────────────────────────────────────── */
+    let lang = 'EN';
+    function toggleLang() {
+      lang = lang === 'EN' ? 'HI' : 'EN';
+      document.getElementById('langBtn').textContent = lang === 'EN' ? 'EN / हिं' : 'हिं / EN';
+      showToast(lang === 'HI' ? 'हिंदी में बदल रहे हैं...' : 'Switching to English...');
+    }
+
+    /* ────────────────────────────────────────────
+       SESSION CHECK ON PAGE LOAD
+       (checks if user is already logged in from a
+       previous session / cookie)
+    ──────────────────────────────────────────── */
+    async function checkSession() {
+      try {
+        const { ok, data } = await apiCall('GET', API.session);
+        if (ok && data && data.user) {
+          currentUser = data.user;
+          currentRole = data.user.role;
+          afterLogin(currentRole);
+          return;
+        }
+      } catch (e) { }
+      // No active session — show welcome screen (already active by default)
+    }
+
+    /* ────────────────────────────────────────────
+       SET HARVEST DATE DEFAULTS
+    ──────────────────────────────────────────── */
+    function initDefaults() {
+      const dateInput = document.getElementById('listing-date');
+      if (dateInput) {
+        const d = new Date();
+        d.setMonth(d.getMonth() + 1);
+        dateInput.value = d.toISOString().split('T')[0];
+      }
+    }
+
+    /* ────────────────────────────────────────────
+       KEYBOARD — press Enter in login fields
+    ──────────────────────────────────────────── */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const active = document.querySelector('.screen.active');
+        if (!active) return;
+        const id = active.id;
+        if (id === 'screen-farmer-login') doLogin('farmer');
+        if (id === 'screen-exporter-login') doLogin('exporter');
+        if (id === 'screen-admin-login') doLogin('admin');
+      }
+    });
+
+    /* ────────────────────────────────────────────
+       BOOT
+    ──────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      initDefaults();
+      checkSession();
+    });
+  </script>
+</body>
+
+</html>

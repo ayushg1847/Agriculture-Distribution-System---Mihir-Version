@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="dashboard">
+    <div class="page-shell">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">Operations Workspace</p>
+          <h1>Platform Dashboard</h1>
+        </div>
+        <div class="nav-pills">
+          <a class="button button--primary" href="/dashboard.html">Dashboard</a>
+          <a class="button button--ghost" href="/analytics.html">Analytics</a>
+          <a class="button button--ghost" href="/">Home</a>
+        </div>
+      </div>
+
+      <header class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Workflow Center</p>
+          <h1>Manage listings, approvals, contracts, uploads, and trade operations.</h1>
+          <p class="hero__text">This page keeps day-to-day actions together while analytics live on a dedicated page.</p>
+        </div>
+        <div class="hero__panel" id="sessionPanel"></div>
+      </header>
+
+      <main id="appSection">
+        <section class="stats" id="stats"></section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Overview</p><h2>Account and platform state</h2></div>
+          <div class="grid grid--three">
+            <div class="card"><div class="card__head"><h3>Current User</h3><p>Session-backed identity and access level.</p></div><div id="currentUserCard" class="stack"></div></div>
+            <div class="card"><div class="card__head"><h3>My Records</h3><p>Owned listings and role context.</p></div><div id="myDataCard" class="stack"></div></div>
+            <form class="card form-card" id="profileForm">
+              <div class="card__head"><h3>Notification Settings</h3><p>Manage where approval and contract alerts are sent.</p></div>
+              <label><span>Language</span><input name="language" /></label>
+              <label><span>Location</span><input name="location" /></label>
+              <label><span>Organization</span><input name="organization" /></label>
+              <label><span>Phone</span><input name="phone" placeholder="+91..." /></label>
+              <label><span>Email Notifications</span><select name="emailNotifications"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label><span>SMS Notifications</span><select name="smsNotifications"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+              <button class="button button--primary" type="submit">Save Preferences</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Notifications</p><h2>Email and SMS event inbox</h2></div>
+          <div class="card">
+            <div class="card__head"><h3>Recent Delivery History</h3><p>Approval decisions and contract events are logged here and written to the outbox directory.</p></div>
+            <div id="notificationsList" class="stack"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Operations</p><h2>Protected data entry</h2></div>
+          <div class="grid grid--two">
+            <form class="card form-card" id="farmerForm">
+              <div class="card__head"><h3>Farmer Listing</h3><p>Available to farmer and admin accounts.</p></div>
+              <div class="form-grid">
+                <label><span>Crop Type</span><input name="cropType" required /></label>
+                <label><span>Quantity</span><input name="quantity" type="number" min="1" required /></label>
+                <label><span>Expected Price</span><input name="expectedPrice" type="number" min="1" required /></label>
+                <label><span>Location</span><input name="location" required /></label>
+                <label><span>Quality</span><input name="quality" required /></label>
+                <label><span>Harvest Schedule</span><input name="harvestSchedule" required /></label>
+                <label class="form-grid__wide"><span>Language</span><input name="language" /></label>
+              </div>
+              <button class="button button--primary" type="submit">Save Farmer Listing</button>
+            </form>
+
+            <form class="card form-card" id="exporterForm">
+              <div class="card__head"><h3>Exporter Requirement</h3><p>Available to exporter and admin accounts.</p></div>
+              <div class="form-grid">
+                <label><span>Product Type</span><input name="productType" required /></label>
+                <label><span>Quantity Needed</span><input name="quantityNeeded" type="number" min="1" required /></label>
+                <label><span>Budget Price</span><input name="budgetPrice" type="number" min="1" required /></label>
+                <label><span>Target Market</span><input name="targetMarket" required /></label>
+                <label><span>Quality Requirement</span><input name="qualityRequirement" required /></label>
+                <label><span>Delivery Window</span><input name="deliveryWindow" required /></label>
+                <label class="form-grid__wide"><span>Language</span><input name="language" /></label>
+              </div>
+              <button class="button button--primary" type="submit">Save Exporter Demand</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Documents</p><h2>Uploads and contract outputs</h2></div>
+          <div class="grid grid--two">
+            <form class="card form-card" id="uploadForm">
+              <div class="card__head"><h3>Upload Certificates / Contracts</h3><p>Files are stored on disk and tracked in SQLite.</p></div>
+              <label><span>Category</span><select name="category"><option value="certificate">Certificate</option><option value="contract_attachment">Contract Attachment</option><option value="document">General Document</option></select></label>
+              <label><span>Entity Type</span><select name="entityType"><option value="">None</option><option value="farmer_listing">Farmer Listing</option><option value="exporter_requirement">Exporter Requirement</option><option value="contract">Contract</option></select></label>
+              <label><span>Entity ID</span><input name="entityId" placeholder="Optional related record id" /></label>
+              <label><span>Choose File</span><input name="file" id="uploadFileInput" type="file" required /></label>
+              <button class="button button--primary" type="submit">Upload File</button>
+            </form>
+            <div class="card">
+              <div class="card__head"><h3>Uploaded Files</h3><p>Download stored certificates and attachments.</p></div>
+              <div id="uploadsList" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Listings</p><h2>Approved and pending records</h2></div>
+          <div class="grid grid--two">
+            <div class="card"><div class="card__head"><h3>Farmer Listings</h3><p>Current supply records.</p></div><div id="farmersList" class="stack"></div></div>
+            <div class="card"><div class="card__head"><h3>Exporter Requirements</h3><p>Current demand records.</p></div><div id="exportersList" class="stack"></div></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Matching</p><h2>Approved match opportunities</h2></div>
+          <div id="matchesList" class="grid grid--two"></div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Contracts</p><h2>Generate drafts and export PDFs</h2></div>
+          <div class="grid grid--two">
+            <form class="card form-card" id="contractForm">
+              <div class="card__head"><h3>Contract Generator</h3><p>Only accessible matches are listed.</p></div>
+              <label><span>Matched Opportunity</span><select name="matchSignature" id="contractMatchSelect" required></select></label>
+              <label><span>Special Terms</span><textarea name="specialTerms" rows="7"></textarea></label>
+              <button class="button button--primary" type="submit">Generate Contract</button>
+            </form>
+            <div class="card"><div class="card__head"><h3>Contracts</h3><p>Download generated PDFs directly.</p></div><div id="contractsList" class="stack"></div></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header"><p class="eyebrow">Assistant</p><h2>Session-aware support</h2></div>
+          <div class="grid grid--two">
+            <form class="card form-card" id="chatForm">
+              <div class="card__head"><h3>Ask the Assistant</h3><p>Supports onboarding, pricing, matching, and contracts.</p></div>
+              <label><span>Audience</span><select name="audience"><option value="farmer">Farmer</option><option value="exporter">Exporter</option><option value="admin">Admin</option><option value="general">General</option></select></label>
+              <label><span>Language</span><input name="language" /></label>
+              <label><span>Question</span><textarea name="message" rows="6"></textarea></label>
+              <button class="button button--primary" type="submit">Send</button>
+            </form>
+            <div class="card"><div class="card__head"><h3>Recent Responses</h3><p>Stored per user.</p></div><div id="chatHistory" class="stack"></div></div>
+          </div>
+        </section>
+
+        <section class="section" id="adminSection" hidden>
+          <div class="section__header"><p class="eyebrow">Admin Ops</p><h2>Approvals, users, and audit history</h2></div>
+          <div class="grid grid--three">
+            <div class="card"><div class="card__head"><h3>Pending Farmer Listings</h3><p>Review incoming supply records.</p></div><div id="pendingFarmers" class="stack"></div></div>
+            <div class="card"><div class="card__head"><h3>Pending Exporter Requirements</h3><p>Review incoming demand records.</p></div><div id="pendingExporters" class="stack"></div></div>
+            <div class="card"><div class="card__head"><h3>Users</h3><p>Platform accounts.</p></div><div id="adminUsers" class="stack"></div></div>
+          </div>
+          <div class="card"><div class="card__head"><h3>Audit Trail</h3><p>Recent operational events.</p></div><div id="auditLogs" class="stack"></div></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

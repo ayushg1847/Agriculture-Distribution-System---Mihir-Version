@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="analytics">
+    <div class="page-shell">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">Insights Workspace</p>
+          <h1>Analytics Dashboard</h1>
+        </div>
+        <div class="nav-pills">
+          <a class="button button--ghost" href="/dashboard.html">Dashboard</a>
+          <a class="button button--primary" href="/analytics.html">Analytics</a>
+          <a class="button button--ghost" href="/">Home</a>
+        </div>
+      </div>
+
+      <header class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Platform Analytics</p>
+          <h1>Track crops, markets, approval status, uploads, and contract flow.</h1>
+          <p class="hero__text">These charts are generated from live SQLite data and separated from the operations page for a cleaner workflow.</p>
+        </div>
+        <div class="hero__panel" id="sessionPanel"></div>
+      </header>
+
+      <main>
+        <section class="stats" id="analyticsStats"></section>
+        <section class="section">
+          <div class="grid grid--two">
+            <div class="card"><div class="card__head"><h3>Listing Status</h3><p>Pending vs approved visibility.</p></div><div id="chartStatus" class="chart"></div></div>
+            <div class="card"><div class="card__head"><h3>Top Crops</h3><p>Farmer supply concentration.</p></div><div id="chartCrops" class="chart"></div></div>
+            <div class="card"><div class="card__head"><h3>Top Markets</h3><p>Exporter demand distribution.</p></div><div id="chartMarkets" class="chart"></div></div>
+            <div class="card"><div class="card__head"><h3>Contract Markets</h3><p>Where finalized trade is heading.</p></div><div id="chartContractMarkets" class="chart"></div></div>
+            <div class="card"><div class="card__head"><h3>Uploads by Category</h3><p>Certificate and document activity.</p></div><div id="chartUploads" class="chart"></div></div>
+            <div class="card"><div class="card__head"><h3>Notifications by Channel</h3><p>Email and SMS delivery volume.</p></div><div id="chartNotifications" class="chart"></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
